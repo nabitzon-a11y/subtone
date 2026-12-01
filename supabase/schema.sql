@@ -37,3 +37,7 @@ create index if not exists st_votes_uid_idx on public.st_votes (uid);
 
 alter table public.st_documents enable row level security;
 alter table public.st_votes enable row level security;
+
+grant all on table public.st_documents to service_role;
+grant all on table public.st_votes to service_role;
+grant usage, select on sequence public.st_votes_id_seq to service_role;
