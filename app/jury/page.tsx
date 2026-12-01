@@ -12,6 +12,7 @@ const FILTERS: Array<Category | 'all'> = ['all', 'couple', 'dating', 'work', 'fa
 export default function JuryPage() {
   const { t, lang, ready, profile, setProfile } = useApp();
   const [filter, setFilter] = useState<Category | 'all'>('all');
+  const [unvotedOnly, setUnvotedOnly] = useState(false);
   const [polls, setPolls] = useState<PollView[] | null>(null);
 
   useEffect(() => {
@@ -54,12 +55,17 @@ export default function JuryPage() {
         )}
       </section>
 
-      <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4">
-        {FILTERS.map((c) => (
-          <button key={c} onClick={() => setFilter(c)} className={`chip shrink-0 ${filter === c ? 'chip-on' : ''}`}>
-            {CATEGORY_LABEL[lang][c]}
-          </button>
-        ))}
+      <div className="flex items-center gap-2">
+        <div className="fade-x no-scrollbar -ml-4 flex flex-1 gap-1.5 overflow-x-auto pl-4 pr-6">
+          {FILTERS.map((c) => (
+            <button key={c} onClick={() => setFilter(c)} className={`chip shrink-0 ${filter === c ? 'chip-on' : ''}`}>
+              {CATEGORY_LABEL[lang][c]}
+            </button>
+          ))}
+        </div>
+        <button onClick={() => setUnvotedOnly((v) => !v)} className={`chip shrink-0 ${unvotedOnly ? 'chip-on' : ''}`}>
+          {t.unvotedOnly}
+        </button>
       </div>
 
       {!polls ? (
@@ -70,7 +76,7 @@ export default function JuryPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          {polls.map((p) => (
+          {(unvotedOnly ? polls.filter((p) => p.myChoice === null && !p.mine) : polls).map((p) => (
             <PollCard key={`${p.id}-${lang}`} poll={p} compact={false} />
           ))}
         </div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeftRight, Ban, Check, ClipboardPaste, Copy, Download, Image as ImageIcon, ImagePlus, Lightbulb, Loader2, Lock, Scale, ShieldCheck, X } from 'lucide-react';
+import { ArrowLeftRight, Ban, Check, ClipboardPaste, Copy, Download, History, Image as ImageIcon, ImagePlus, Lightbulb, Loader2, Lock, RotateCcw, Scale, ShieldCheck, X } from 'lucide-react';
 import type { Category, DecodeResponse, DecodeResult, PassResponse, PollView, RelationSlot, UserProfile } from '@/types';
 import { useApp } from '@/components/AppProvider';
 import { DangerGauge } from '@/components/DangerGauge';
@@ -14,6 +14,13 @@ import { scrubPII } from '@/lib/privacy';
 import { shareDecodeCard } from '@/lib/shareCard';
 
 const CATS: Category[] = ['couple', 'dating', 'work', 'family', 'friends', 'community'];
+const RECENT_KEY = 'st_recent_decodes';
+
+interface RecentItem {
+  id: string;
+  label: string;
+  result: DecodeResult;
+}
 
 export default function DecodePage() {
   const { t, lang, ready, profile, setProfile, authError, reconnect, toast } = useApp();
@@ -25,9 +32,19 @@ export default function DecodePage() {
   const [slotId, setSlotId] = useState<string>('');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<DecodeResult | null>(null);
+  const [recent, setRecent] = useState<RecentItem[]>([]);
   const [quotaOut, setQuotaOut] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    try {
+      const saved = window.sessionStorage.getItem(RECENT_KEY);
+      if (saved) setRecent(JSON.parse(saved) as RecentItem[]);
+    } catch {
+      /* 무시 */
+    }
+  }, []);
 
   useEffect(() => {
     if (!profile || profile.vaultCount === 0) return;
@@ -76,6 +93,16 @@ export default function DecodePage() {
       const res = await api<DecodeResponse>('/api/decode', { body });
       setResult(res.result);
       setProfile(res.profile);
+      const snippet = (res.result.dialogue.find((l) => l.speaker === 'them')?.text ?? res.result.hidden).slice(0, 22);
+      setRecent((prev) => {
+        const next = [{ id: String(Date.now()), label: `${res.result.danger}% · ${snippet}`, result: res.result }, ...prev.filter((x) => x.result.hidden !== res.result.hidden)].slice(0, 5);
+        try {
+          window.sessionStorage.setItem(RECENT_KEY, JSON.stringify(next));
+        } catch {
+          /* 무시 */
+        }
+        return next;
+      });
       requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     } catch (err) {
       if (err instanceof ApiError && err.code === 'QUOTA_EXCEEDED') setQuotaOut(true);
@@ -99,6 +126,13 @@ export default function DecodePage() {
     void run({ side: flipped, swapRetry: true });
   };
 
+  const resetAll = () => {
+    setText('');
+    setImage(null);
+    setResult(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   if (ready && authError && !profile) {
     return (
       <div className="card p-6 text-center">
@@ -118,7 +152,7 @@ export default function DecodePage() {
       </section>
 
       <section className="card p-4">
-        <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+        <div className="fade-x no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 pr-6">
           {CATS.map((c) => (
             <button key={c} onClick={() => setCategory(c)} className={`chip shrink-0 ${category === c ? 'chip-on' : ''}`}>
               {CATEGORY_LABEL[lang][c]}
@@ -126,13 +160,24 @@ export default function DecodePage() {
           ))}
         </div>
 
-        <textarea
-          value={text}
-          onChange={(e) => setText(e.target.value.slice(0, 1500))}
-          placeholder={t.inputPlaceholder}
-          rows={5}
-          className="mt-3 w-full resize-none rounded-2xl border border-paper-line bg-paper px-3.5 py-3 text-[14.5px] leading-relaxed outline-none placeholder:text-ink-mute/60 focus:border-ink-soft"
-        />
+        <div className="relative mt-3">
+          <textarea
+            value={text}
+            onChange={(e) => setText(e.target.value.slice(0, 1500))}
+            placeholder={t.inputPlaceholder}
+            rows={5}
+            className="w-full resize-none rounded-2xl border border-paper-line bg-paper px-3.5 py-3 pr-10 text-[14.5px] leading-relaxed outline-none placeholder:text-ink-mute/60 focus:border-ink-soft"
+          />
+          {text && (
+            <button
+              onClick={() => setText('')}
+              aria-label={t.clear}
+              className="absolute right-2.5 top-2.5 rounded-full bg-paper-deep p-1 text-ink-mute transition hover:text-ink"
+            >
+              <X size={14} />
+            </button>
+          )}
+        </div>
 
         {image && (
           <div className="mt-2 flex items-center justify-between rounded-2xl border border-dashed border-paper-line bg-paper-deep px-3 py-2">
@@ -184,6 +229,28 @@ export default function DecodePage() {
         </div>
       </section>
 
+      {recent.length > 0 && (
+        <section>
+          <p className="label mb-1.5 flex items-center gap-1 px-1">
+            <History size={11} /> {t.recentTitle}
+          </p>
+          <div className="fade-x no-scrollbar flex gap-1.5 overflow-x-auto pr-6">
+            {recent.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => {
+                  setResult(item.result);
+                  requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+                }}
+                className="chip shrink-0 bg-paper-deep"
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       {!result && (
         <section>
           <p className="label mb-2 px-1">{t.samples}</p>
@@ -218,7 +285,7 @@ export default function DecodePage() {
       )}
 
       <div ref={resultRef} className="scroll-mt-20">
-        {result && <ResultCard result={result} profile={profile} canSwap={!!image && !busy} onSwap={swapAndRetry} />}
+        {result && <ResultCard result={result} profile={profile} canSwap={!!image && !busy} onSwap={swapAndRetry} onReset={resetAll} />}
       </div>
     </div>
   );
@@ -229,14 +296,17 @@ function ResultCard({
   profile,
   canSwap,
   onSwap,
+  onReset,
 }: {
   result: DecodeResult;
   profile: UserProfile | null;
   canSwap: boolean;
   onSwap: () => void;
+  onReset: () => void;
 }) {
   const { t, lang, toast } = useApp();
   const tempLabel = result.temperature === 'DANGER' ? t.tempDANGER : result.temperature === 'CAUTION' ? t.tempCAUTION : t.tempSAFE;
+  const accent = result.temperature === 'DANGER' ? 'bg-venus' : result.temperature === 'CAUTION' ? 'bg-heat-warn' : 'bg-heat-safe';
 
   const savePng = async () => {
     const res = await shareDecodeCard({
@@ -261,16 +331,23 @@ function ResultCard({
       <section className="card animate-rise p-4">
         <DangerGauge value={result.danger} temperature={result.temperature} label={t.danger} tempLabel={tempLabel} />
 
-        <div className="mt-4 space-y-2">
+        {/* 시그니처 행간 X-Ray 리빌: 흐릿한 겉말 → 절취선 → 고대비 속뜻 카드 */}
+        <div className="mt-4 overflow-hidden rounded-2xl border border-paper-line">
           {result.surface && (
-            <div className="rounded-2xl bg-paper-deep px-3.5 py-2.5">
+            <div className="bg-paper-deep/80 px-3.5 py-2.5">
               <p className="label">{t.surface}</p>
-              <p className="mt-0.5 text-[13.5px] text-ink-soft">{result.surface}</p>
+              <p className="mt-0.5 text-[13px] text-ink-mute">{result.surface}</p>
             </div>
           )}
-          <div className="rounded-2xl border-2 border-ink px-3.5 py-3">
-            <p className="label text-ink">{t.hidden}</p>
-            <p className="mt-0.5 text-[15px] font-bold leading-relaxed">{result.hidden}</p>
+          <div className="flex items-center gap-2 border-y border-dashed border-paper-line bg-paper px-3 py-1">
+            <span className="h-px flex-1 bg-paper-line" />
+            <span className="text-[9px] font-extrabold tracking-[0.2em] text-ink-mute">{t.betweenLines}</span>
+            <span className="h-px flex-1 bg-paper-line" />
+          </div>
+          <div className="relative bg-ink px-4 py-3.5 text-paper">
+            <span className={`absolute inset-y-0 left-0 w-1.5 ${accent}`} />
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-pro">{t.hidden}</p>
+            <p className="mt-1 text-[15px] font-bold leading-relaxed">{result.hidden}</p>
           </div>
         </div>
 
@@ -303,6 +380,9 @@ function ResultCard({
               <ArrowLeftRight size={12} /> {t.swapSide}
             </button>
           )}
+          <button onClick={onReset} className="chip ml-auto">
+            <RotateCcw size={12} /> {t.newDecode}
+          </button>
         </div>
       </section>
 
