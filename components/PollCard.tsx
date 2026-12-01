@@ -2,15 +2,16 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Flag, Share2 } from 'lucide-react';
-import type { PollView, Tally, VoteResponse } from '@/types';
+import { Check, Flag, Lock, Share2, Zap } from 'lucide-react';
+import type { PollView, ReactionKey, Tally, VoteResponse } from '@/types';
 import { ApiError, api } from '@/lib/apiClient';
 import { MIN_REAL_VOTES_FOR_TRUST } from '@/lib/constants';
-import { CATEGORY_LABEL } from '@/lib/i18n';
+import { CATEGORY_LABEL, REACTION_LABEL } from '@/lib/i18n';
 import { buildShareUrl, shareLink } from '@/lib/piSdk';
 import { useApp } from './AppProvider';
 
 type Dist = { M: [number, number, number]; F: [number, number, number] };
+const REACTIONS: ReactionKey[] = ['hit', 'redflag', 'oof', 'twist'];
 
 const pct = (arr: [number, number, number]) => {
   const s = arr[0] + arr[1] + arr[2];
@@ -61,6 +62,17 @@ export function PollCard({ poll: initial, compact = false }: { poll: PollView; c
     }
   };
 
+  const react = async (reaction: ReactionKey) => {
+    try {
+      const res = await api<{ reactions: Record<ReactionKey, number>; myReaction: ReactionKey | null }>('/api/polls/react', {
+        body: { pollId: poll.id, reaction },
+      });
+      setPoll((p) => ({ ...p, reactions: res.reactions, myReaction: res.myReaction }));
+    } catch (err) {
+      toast((err as Error).message);
+    }
+  };
+
   const simulate = async () => {
     setBusy(true);
     try {
@@ -92,19 +104,19 @@ export function PollCard({ poll: initial, compact = false }: { poll: PollView; c
     <article className="card animate-rise overflow-hidden">
       <div className="flex items-center justify-between gap-2 px-4 pt-4">
         <div className="flex items-center gap-1.5">
-          <span className="text-[11px] font-bold text-ink-mute">{CATEGORY_LABEL[lang][poll.category]}</span>
-          {poll.hot && <span className="rounded-full bg-venus px-1.5 py-0.5 text-[9px] font-black text-white">{t.hot}</span>}
-          {poll.mine && <span className="rounded-full bg-pro-soft px-1.5 py-0.5 text-[9px] font-black text-pro-deep">{t.mine}</span>}
+          <span className="rounded-full bg-paper-deep px-2.5 py-0.5 text-[11px] font-bold text-ink-soft">{CATEGORY_LABEL[lang][poll.category]}</span>
+          {poll.hot && <span className="rounded-full bg-venus px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-white">{t.hot}</span>}
+          {poll.mine && <span className="rounded-full bg-pro-soft px-2 py-0.5 text-[10px] font-extrabold text-pro-deep">{t.mine}</span>}
         </div>
         {poll.gap !== null && poll.gap >= 15 && (
-          <span className="rounded-full bg-gradient-to-r from-mars-soft to-venus-soft px-2 py-0.5 text-[10px] font-extrabold text-ink">
-            🔥 {t.gapBadge(poll.gap)}
+          <span className="rounded-full bg-ink px-2.5 py-0.5 text-[10px] font-extrabold tracking-tight text-paper">
+            {t.gapBadge(poll.gap)}
           </span>
         )}
       </div>
 
-      <Link href={`/jury/${poll.id}`} className="block px-4 pt-2">
-        <h3 className="font-serif text-[17px] font-black leading-snug">{poll.locale.title}</h3>
+      <Link href={`/jury/${poll.id}`} className="block px-4 pt-2.5">
+        <h3 className="font-display text-[17px] font-extrabold leading-snug tracking-[-0.02em]">{poll.locale.title}</h3>
         {!compact && poll.locale.context && <p className="mt-1 text-[13px] leading-relaxed text-ink-mute">{poll.locale.context}</p>}
       </Link>
 
@@ -117,7 +129,7 @@ export function PollCard({ poll: initial, compact = false }: { poll: PollView; c
       </div>
 
       <div className="px-4 pb-4 pt-3">
-        <p className="mb-2 text-sm font-extrabold">{poll.locale.question}</p>
+        <p className="mb-2 text-[13.5px] font-extrabold tracking-tight">{poll.locale.question}</p>
         <div className="space-y-2">
           {poll.locale.options.map((opt, i) => {
             const mine = poll.myChoice === i;
@@ -126,16 +138,16 @@ export function PollCard({ poll: initial, compact = false }: { poll: PollView; c
                 key={i}
                 disabled={busy || voted || poll.mine}
                 onClick={() => vote(i as 0 | 1 | 2)}
-                className={`w-full rounded-2xl border px-3 py-2.5 text-left transition ${
+                className={`w-full rounded-2xl border px-3.5 py-2.5 text-left transition ${
                   mine ? 'border-ink bg-ink/[0.03]' : 'border-paper-line bg-white'
                 } ${!reveal ? 'active:scale-[0.99] hover:border-ink-soft' : ''}`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <span className="text-[13px] font-semibold leading-snug">
-                    <span className="mr-1.5 font-black text-ink-mute">{'ABC'[i]}</span>
+                    <span className="mr-1.5 font-extrabold text-ink-mute">{'ABC'[i]}</span>
                     {opt}
                   </span>
-                  {mine && <span className="shrink-0 text-[11px] font-black">✓</span>}
+                  {mine && <Check size={14} strokeWidth={3} className="mt-0.5 shrink-0 text-ink" />}
                 </div>
                 {reveal && source && (
                   <div className="mt-2 space-y-1">
@@ -148,7 +160,11 @@ export function PollCard({ poll: initial, compact = false }: { poll: PollView; c
           })}
         </div>
 
-        {!reveal && <p className="mt-2 text-center text-[11px] font-semibold text-ink-mute">🔒 {t.voteToReveal}</p>}
+        {!reveal && (
+          <p className="mt-2.5 flex items-center justify-center gap-1 text-[11px] font-semibold text-ink-mute">
+            <Lock size={11} /> {t.voteToReveal}
+          </p>
+        )}
 
         {reveal && source && (
           <div className="mt-3 rounded-xl bg-paper-deep px-3 py-2 text-[11px] leading-relaxed text-ink-soft">
@@ -160,20 +176,40 @@ export function PollCard({ poll: initial, compact = false }: { poll: PollView; c
           </div>
         )}
 
-        <div className="mt-3 flex items-center justify-between">
-          <div className="flex gap-1">
+        {/* 공감 스탬프 4종 (무이모지) */}
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {REACTIONS.map((key) => {
+            const active = poll.myReaction === key;
+            const count = poll.reactions?.[key] ?? 0;
+            return (
+              <button
+                key={key}
+                onClick={() => react(key)}
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold transition active:scale-95 ${
+                  active ? 'border-ink bg-ink text-white' : 'border-paper-line bg-paper text-ink-soft'
+                }`}
+              >
+                <span>{REACTION_LABEL[lang][key]}</span>
+                {count > 0 && <span className="tabular-nums opacity-75">{count}</span>}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-3 flex items-center justify-between border-t border-paper-line/70 pt-3">
+          <div className="flex gap-1.5">
             <button onClick={share} className="chip">
-              <Share2 size={13} /> {t.share}
+              <Share2 size={12} /> {t.share}
             </button>
             {!poll.mine && poll.origin === 'user' && (
               <button onClick={report} disabled={reported} className="chip">
-                <Flag size={13} /> {t.report}
+                <Flag size={12} /> {t.report}
               </button>
             )}
           </div>
           {mode === 'demo' && (
-            <button onClick={simulate} disabled={busy} className="text-[11px] font-bold text-mars-deep underline-offset-2 hover:underline">
-              {t.simulate}
+            <button onClick={simulate} disabled={busy} className="inline-flex items-center gap-1 text-[11px] font-bold text-mars-deep underline-offset-2 hover:underline">
+              <Zap size={12} /> {t.simulate}
             </button>
           )}
         </div>
@@ -192,8 +228,7 @@ function Bar({ label, value, tone }: { label: string; value: number; tone: 'mars
           style={{ width: `${value}%` }}
         />
       </div>
-      <span className="w-8 shrink-0 text-right text-[11px] font-black tabular-nums">{value}%</span>
+      <span className="w-8 shrink-0 text-right text-[11px] font-extrabold tabular-nums">{value}%</span>
     </div>
   );
 }
-

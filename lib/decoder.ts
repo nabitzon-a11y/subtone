@@ -40,9 +40,10 @@ Rules:
 - If a screenshot is given, extract the dialogue. The user's own bubbles are on the side given by MY_SIDE.
 - danger = 0..100 (how likely a careless reply makes things worse).
 - replies: 3 copy-ready messages written in the SAME language as the conversation, natural messenger tone: warm (defuse with empathy), witty (light humor), firm (calm boundary/clarity).
+- avoid: 1 short example of the WORST reply NOT to send (in the SAME language as the conversation).
 - All explanations (surface, hidden, micro_cues, tip, vault_insight) in OUTPUT_LANG.
 - safety: 'self_harm_or_violence' if self-harm or threats, 'nsfw' if sexual content, 'hate_or_doxxing' if hate speech or exposing someone's identity, else 'safe'.
-Return ONLY JSON: {"dialogue":[{"speaker":"me|them","text":""}],"micro_cues":[""],"surface":"","hidden":"","danger":0,"replies":{"warm":"","witty":"","firm":""},"tip":"","vault_insight":"","safety":"safe"}`;
+Return ONLY JSON: {"dialogue":[{"speaker":"me|them","text":""}],"micro_cues":[""],"surface":"","hidden":"","danger":0,"replies":{"warm":"","witty":"","firm":""},"avoid":"","tip":"","vault_insight":"","safety":"safe"}`;
 
 function tempOf(d: number): Temperature {
   return d >= 70 ? 'DANGER' : d >= 40 ? 'CAUTION' : 'SAFE';
@@ -202,6 +203,27 @@ const REPLIES: Record<Lang, Record<Category | 'calm', { warm: string; witty: str
   },
 };
 
+const AVOID: Record<Lang, Record<Category | 'calm', string>> = {
+  ko: {
+    couple: '응 그래~ 나도 재밌게 놀다 갈게! (고마워)',
+    dating: '바쁘세요? 왜 인스타는 보면서 답장 안 해요?',
+    work: '제 생각엔 이게 최선 같은데요. 어디가 문제죠?',
+    family: '바빠 죽겠는데 자꾸 왜 연락해.',
+    friends: '돈 언제 줘? 이따 준다고 했잖아.',
+    community: '말투가 왜 그러세요? 님이나 잘하세요.',
+    calm: '응.',
+  },
+  en: {
+    couple: 'Awesome, thanks for understanding! Staying two more hours!',
+    dating: "Why are you watching my stories if you're too busy to text back?",
+    work: 'I actually think this is the best angle. What is wrong with it?',
+    family: "I'm busy, stop checking up on me.",
+    friends: 'Where is my money? You said tonight.',
+    community: 'What is your problem? Keep your opinion to yourself.',
+    calm: 'K.',
+  },
+};
+
 const HIDDEN: Record<Lang, Record<Temperature, string>> = {
   ko: {
     DANGER: '말은 괜찮다지만 이미 서운함이 쌓인 상태예요. 논리적 해명보다 감정을 먼저 알아주는 답장이 필요해요.',
@@ -256,6 +278,7 @@ function engineDecode(input: DecodeInput, dialogue: DialogueLine[]): DecodeResul
   }
 
   const set = temperature === 'SAFE' ? REPLIES[convLang].calm : REPLIES[convLang][input.category];
+  const avoid = temperature === 'SAFE' ? AVOID[convLang].calm : AVOID[convLang][input.category];
   const firstLine = theirText.split('\n')[0]?.slice(0, 80) ?? '';
   return {
     lang: input.lang,
@@ -267,6 +290,7 @@ function engineDecode(input: DecodeInput, dialogue: DialogueLine[]): DecodeResul
     danger,
     temperature,
     replies: set,
+    avoid,
     tip: TIP[input.lang][temperature],
     vaultInsight,
     safety: safetyCheck(input.text),
@@ -285,6 +309,7 @@ interface GeminiDecode {
   hidden?: string;
   danger?: number;
   replies?: { warm?: string; witty?: string; firm?: string };
+  avoid?: string;
   tip?: string;
   vault_insight?: string;
   safety?: string;
@@ -335,6 +360,7 @@ export async function decodeMessage(input: DecodeInput): Promise<DecodeResult> {
     danger,
     temperature: tempOf(danger),
     replies: { warm: str(g.replies.warm, 500), witty: str(g.replies.witty, 500), firm: str(g.replies.firm, 500) },
+    avoid: str(g.avoid, 300) || undefined,
     tip: str(g.tip, 300),
     vaultInsight: str(g.vault_insight, 300) || undefined,
     safety: localSafety !== 'safe' ? localSafety : aiSafety,

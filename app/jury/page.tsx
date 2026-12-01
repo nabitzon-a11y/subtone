@@ -30,14 +30,19 @@ export default function JuryPage() {
   return (
     <div className="space-y-4">
       <section className="pt-2">
-        <h1 className="font-serif text-[26px] font-black leading-tight">
-          <span className="mr-1.5 text-mars">♂</span>
-          <span className="mr-2 text-venus">♀</span>
-          {t.juryTitle}
-        </h1>
-        <p className="mt-1 text-sm text-ink-mute">{t.jurySub}</p>
+        <div className="mb-1.5 flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1 rounded-full bg-mars-soft px-2 py-0.5 text-[10px] font-extrabold text-mars-deep">
+            <span className="h-1.5 w-1.5 rounded-full bg-mars" /> {t.men}
+          </span>
+          <span className="text-[10px] font-bold text-ink-mute">VS</span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-venus-soft px-2 py-0.5 text-[10px] font-extrabold text-venus-deep">
+            <span className="h-1.5 w-1.5 rounded-full bg-venus" /> {t.women}
+          </span>
+        </div>
+        <h1 className="font-display text-[24px] font-extrabold leading-tight tracking-[-0.03em]">{t.juryTitle}</h1>
+        <p className="mt-1 text-[13.5px] text-ink-mute">{t.jurySub}</p>
         {q && q.votesNeededToPost > 0 && (
-          <div className="mt-3 rounded-2xl border border-paper-line bg-white px-3 py-2.5">
+          <div className="mt-3 rounded-2xl border border-paper-line bg-white px-3.5 py-2.5">
             <div className="flex items-center justify-between text-[12px] font-bold">
               <span>{t.votesProgress(q.votesToday, q.votesNeededToPost)}</span>
               <span className="tabular-nums text-ink-mute">{Math.min(q.votesToday, 3)}/3</span>

@@ -114,6 +114,8 @@ export interface DecodeResult {
   danger: number;
   temperature: Temperature;
   replies: { warm: string; witty: string; firm: string };
+  /** 절대 보내면 안 되는 답장 1줄 */
+  avoid?: string;
   tip: string;
   vaultInsight?: string;
   safety: SafetyFlag;
@@ -139,6 +141,8 @@ export interface PollLocale {
 
 export type PollStatus = 'active' | 'quarantined';
 
+export type ReactionKey = 'hit' | 'redflag' | 'oof' | 'twist';
+
 export interface Poll {
   id: string;
   origin: 'seed' | 'user';
@@ -150,6 +154,8 @@ export interface Poll {
   authorUid?: string;
   status: PollStatus;
   reports: string[];
+  reactions?: Partial<Record<ReactionKey, number>>;
+  userReactions?: Record<string, ReactionKey>;
   /** 심사위원 데모 시뮬레이션 표 (실제 표와 분리 집계, 화면에 명시) */
   simulated?: { M: [number, number, number]; F: [number, number, number] };
   hot?: boolean;
@@ -186,6 +192,8 @@ export interface PollView {
   prediction: Poll['prediction'] | null;
   /** 남녀 의견 차이 (가장 큰 선택지 기준 %p) */
   gap: number | null;
+  reactions: Record<ReactionKey, number>;
+  myReaction: ReactionKey | null;
 }
 
 export interface VoteResponse {

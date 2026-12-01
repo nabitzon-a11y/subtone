@@ -1,6 +1,6 @@
-import type { Category, Lang } from '@/types';
+import type { Category, Lang, ReactionKey } from '@/types';
 
-/** KO/EN 사전 — 모든 UI 문구는 여기서만 관리 (언어 전환 100% 일관성) */
+/** KO/EN 사전 — 이모지 없이 모던 에디토리얼 톤으로 통일 */
 const ko = {
   appTagline: '말과 말 사이, 진짜 속마음',
   navDecode: '해독실',
@@ -38,8 +38,12 @@ const ko = {
   warm: '다정하게',
   witty: '센스 있게',
   firm: '단호하게',
+  avoid: '피해야 할 답장',
   copy: '복사',
-  copied: '복사됨!',
+  copied: '복사됨',
+  saveCard: '결과 카드 저장',
+  cardSaved: '결과 카드가 준비됐어요',
+  swapSide: '화자 반전 재해독 (무료)',
   tip: '한 줄 코칭',
   vaultInsight: '관계 금고 인사이트',
   askJury: '남녀 배심원단에 물어보기',
@@ -49,7 +53,7 @@ const ko = {
   post: '익명 카드로 올리기',
   posting: '익명 카드 만드는 중…',
   votesToPost: (n: number) => `다른 사연 ${n}개에 먼저 투표하면 올릴 수 있어요`,
-  posted: '민심 법정에 올라갔어요!',
+  posted: '민심 법정에 올라갔어요',
   viewPost: '내 사연 보러 가기',
   crisisTitle: '혼자 감당하지 마세요',
   crisisBody: '위험 신호가 느껴졌어요. 자살예방상담 109 · 청소년 1388 · 여성긴급 1366 은 24시간 열려 있어요.',
@@ -59,7 +63,7 @@ const ko = {
   hot: 'HOT',
   all: '전체',
   voteToReveal: '투표하면 남녀 결과가 공개돼요',
-  gapBadge: (n: number) => `남녀 의견차 ${n}%p`,
+  gapBadge: (n: number) => `의견차 ${n}%p`,
   men: '남성',
   women: '여성',
   votes: (n: number) => `${n}표`,
@@ -73,7 +77,7 @@ const ko = {
   share: '공유',
   shareText: '남녀 생각이 이렇게 갈린대! 너는 어느 쪽?',
   shared: '링크가 복사됐어요',
-  simulate: '⚡ 심사위원 데모: 10명 투표 시뮬레이션',
+  simulate: '데모: 10명 투표 시뮬레이션',
   mine: '내 사연',
   votesProgress: (n: number, need: number) => `오늘 투표 ${n} · 사연 올리기까지 ${need}개`,
   personaTitle: '배심원 등록',
@@ -97,9 +101,13 @@ const ko = {
   renew: (p: number) => `30일 연장 (${p} π) — 남은 기간 그대로 유지`,
   renewNudge: '패스가 곧 끝나요',
   payStage: { creating: '결제 준비 중…', approving: '서버 승인 중…', signing: '지갑 서명 대기…', completing: '패스 개통 중…' },
-  paid: 'Pro 패스가 개통됐어요!',
+  paid: 'Pro 패스가 개통됐어요',
   mockPay: '모의 결제',
   pirc2Note: 'PiRC2 정기구독 표준과 같은 기간 규칙으로 동작해요.',
+  receiptTitle: 'PiRC2 구독 영수증',
+  receiptStandard: '표준 호환',
+  receiptPeriodEnd: '만료 예정일',
+  receiptClose: '닫기',
   senseTitle: '나의 눈치 지수',
   streak: (n: number) => `${n}일 연속`,
   vaultTitle: '관계 기억 금고',
@@ -163,8 +171,12 @@ const en: Dict = {
   warm: 'Warm',
   witty: 'Witty',
   firm: 'Firm',
+  avoid: 'Avoid sending',
   copy: 'Copy',
-  copied: 'Copied!',
+  copied: 'Copied',
+  saveCard: 'Save report card',
+  cardSaved: 'Report card ready',
+  swapSide: 'Swap speaker & retry (free)',
   tip: 'Quick coaching',
   vaultInsight: 'Relationship vault insight',
   askJury: 'Ask the Mars vs Venus jury',
@@ -174,7 +186,7 @@ const en: Dict = {
   post: 'Post anonymous card',
   posting: 'Building anonymous card…',
   votesToPost: (n) => `Vote on ${n} more stories to post yours`,
-  posted: 'Posted to the jury!',
+  posted: 'Posted to the jury',
   viewPost: 'See my story',
   crisisTitle: "You don't have to carry this alone",
   crisisBody: 'We noticed signs of risk. Please reach out to a local crisis line (US 988 · UK 116 123 · KR 109) — available 24/7.',
@@ -184,7 +196,7 @@ const en: Dict = {
   hot: 'HOT',
   all: 'All',
   voteToReveal: 'Vote to reveal how men and women split',
-  gapBadge: (n) => `${n}pt gender gap`,
+  gapBadge: (n) => `${n}pt gap`,
   men: 'Men',
   women: 'Women',
   votes: (n) => (n === 1 ? '1 vote' : `${n} votes`),
@@ -198,7 +210,7 @@ const en: Dict = {
   share: 'Share',
   shareText: 'Men and women totally split on this! Which side are you?',
   shared: 'Link copied',
-  simulate: '⚡ Judge demo: simulate 10 votes',
+  simulate: 'Demo: simulate 10 votes',
   mine: 'My story',
   votesProgress: (n, need) => `Voted ${n} today · ${need} more to post`,
   personaTitle: 'Join the jury',
@@ -222,9 +234,13 @@ const en: Dict = {
   renew: (p) => `Extend 30 days (${p} π) — remaining days kept`,
   renewNudge: 'Your pass ends soon',
   payStage: { creating: 'Preparing…', approving: 'Server approval…', signing: 'Waiting for wallet…', completing: 'Activating…' },
-  paid: 'Pro Pass activated!',
+  paid: 'Pro Pass activated',
   mockPay: 'Mock payment',
   pirc2Note: 'Follows the same period rules as the PiRC2 subscription standard.',
+  receiptTitle: 'PiRC2 Pass Receipt',
+  receiptStandard: 'Standard',
+  receiptPeriodEnd: 'Valid until',
+  receiptClose: 'Close',
   senseTitle: 'My Sense Score',
   streak: (n) => `${n}-day streak`,
   vaultTitle: 'Relationship Vault',
@@ -253,8 +269,13 @@ export const DICT: Record<Lang, Dict> = { ko, en };
 export type { Dict };
 
 export const CATEGORY_LABEL: Record<Lang, Record<Category | 'all', string>> = {
-  ko: { all: '전체', couple: '💑 연인·부부', dating: '💘 썸·소개팅', work: '💼 직장', family: '🏠 가족', friends: '🍻 친구', community: '💬 커뮤니티' },
-  en: { all: 'All', couple: '💑 Couple', dating: '💘 Dating', work: '💼 Work', family: '🏠 Family', friends: '🍻 Friends', community: '💬 Community' },
+  ko: { all: '전체', couple: '연인·부부', dating: '썸·소개팅', work: '직장', family: '가족', friends: '친구', community: '커뮤니티' },
+  en: { all: 'All', couple: 'Couple', dating: 'Dating', work: 'Work', family: 'Family', friends: 'Friends', community: 'Community' },
+};
+
+export const REACTION_LABEL: Record<Lang, Record<ReactionKey, string>> = {
+  ko: { hit: '정곡', redflag: '위험신호', oof: '공감', twist: '반전' },
+  en: { hit: 'Spot on', redflag: 'Red flag', oof: 'Relatable', twist: 'Plot twist' },
 };
 
 export const RELATION_LABEL: Record<Lang, Record<'partner' | 'crush' | 'spouse' | 'boss' | 'family' | 'friend', string>> = {
@@ -267,22 +288,21 @@ export const AGE_LABEL: Record<Lang, Record<'10s' | '20s' | '30s' | '40s' | '50s
   en: { '10s': 'Teens', '20s': '20s', '30s': '30s', '40s': '40s', '50s+': '50+' },
 };
 
-/** 해독실 예시 (카테고리별 1개씩) */
 export const SAMPLES: Record<Lang, Array<{ category: Category; label: string; text: string }>> = {
   ko: [
-    { category: 'couple', label: '💑 "화 안 났어."', text: '나: 자기야 1시간만 더 있다 갈게 ㅠㅠ\n연인: 아니야 화 안 났어. 신경 쓰지 말고 재밌게 놀다 와.' },
-    { category: 'dating', label: '💘 "다음에 또 봬요"', text: '상대: 덕분에 시간 가는 줄 몰랐네요 ㅎㅎ 다음에 기회 되면 또 봬요~' },
-    { category: 'work', label: '💼 "이게 최선일까요?"', text: '팀장님: 고생 많았어요 ㅎㅎ 근데 이 방향이 정말 최선일까요? 한번만 더 고민해 봐요~' },
-    { category: 'family', label: '🏠 "바쁘면 됐다."', text: '엄마: 밥은 먹고 다니니? 요즘 얼굴 보기 힘드네. 바쁘면 됐다.' },
-    { category: 'friends', label: '🍻 "이따 보낼게!!"', text: '친구: 헐 아 맞다!! 요즘 정신이 없었네 ㅠㅠ 이따 저녁에 바로 보낼게!!' },
-    { category: 'community', label: '💬 "좋은 정보 감사^^"', text: '댓글: 좋은 정보 감사합니다^^ 저는 다른 데가 더 낫던데 취향 차이겠죠~' },
+    { category: 'couple', label: '연인 · "화 안 났어."', text: '나: 자기야 1시간만 더 있다 갈게 ㅠㅠ\n연인: 아니야 화 안 났어. 신경 쓰지 말고 재밌게 놀다 와.' },
+    { category: 'dating', label: '소개팅 · "기회 되면 또"', text: '상대: 덕분에 시간 가는 줄 몰랐네요 ㅎㅎ 다음에 기회 되면 또 봬요~' },
+    { category: 'work', label: '직장 · "이게 최선일까요?"', text: '팀장님: 고생 많았어요 ㅎㅎ 근데 이 방향이 정말 최선일까요? 한번만 더 고민해 봐요~' },
+    { category: 'family', label: '가족 · "바쁘면 됐다."', text: '엄마: 밥은 먹고 다니니? 요즘 얼굴 보기 힘드네. 바쁘면 됐다.' },
+    { category: 'friends', label: '친구 · "이따 바로 보낼게"', text: '친구: 헐 아 맞다!! 요즘 정신이 없었네 ㅠㅠ 이따 저녁에 바로 보낼게!!' },
+    { category: 'community', label: '커뮤니티 · "좋은 정보^^"', text: '댓글: 좋은 정보 감사합니다^^ 저는 다른 데가 더 낫던데 취향 차이겠죠~' },
   ],
   en: [
-    { category: 'couple', label: "💑 \"I'm not mad.\"", text: "Me: Babe staying one more hour 😭\nPartner: No I'm not mad. Don't worry about me, have fun." },
-    { category: 'dating', label: '💘 "Let\'s hang out sometime"', text: 'Date: Time flew haha 😊 Let’s definitely hang out again sometime!' },
-    { category: 'work', label: '💼 "Strongest angle?"', text: 'Manager: Appreciate the work! Do we feel confident this is the strongest angle? Let’s give it one more think.' },
-    { category: 'family', label: '🏠 "It\'s fine if you\'re busy."', text: "Mom: Are you eating okay? Haven't seen you in a while. It's fine if you're busy." },
-    { category: 'friends', label: '🍻 "Sending it tonight!!"', text: 'Friend: Omg totally spaced!! Sending it tonight I swear!!' },
-    { category: 'community', label: '💬 "Interesting take"', text: 'Comment: Interesting take 🙂 I found the other place way better, but to each their own.' },
+    { category: 'couple', label: 'Couple · "I\'m not mad."', text: "Me: Babe staying one more hour\nPartner: No I'm not mad. Don't worry about me, have fun." },
+    { category: 'dating', label: 'Dating · "Hang out sometime"', text: 'Date: Time flew haha. Let’s definitely hang out again sometime!' },
+    { category: 'work', label: 'Work · "Strongest angle?"', text: 'Manager: Appreciate the work! Do we feel confident this is the strongest angle? Let’s give it one more think.' },
+    { category: 'family', label: 'Family · "It\'s fine"', text: "Mom: Are you eating okay? Haven't seen you in a while. It's fine if you're busy." },
+    { category: 'friends', label: 'Friends · "Sending tonight!!"', text: 'Friend: Omg totally spaced!! Sending it tonight I swear!!' },
+    { category: 'community', label: 'Forum · "Interesting take"', text: 'Comment: Interesting take. I found the other place way better, but to each their own.' },
   ],
 };

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#FBF9F5',
+  themeColor: '#FAF8F4',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -27,14 +27,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
       </head>
       <body className="font-sans antialiased">
         <AppProvider>
           <DemoBanner />
           <Header />
           <main className="mx-auto max-w-md px-4 pb-32 pt-4">{children}</main>
-          <footer className="mx-auto max-w-md px-4 pb-28 text-center text-[11px] text-ink-mute">
+          <footer className="mx-auto max-w-md px-4 pb-28 text-center text-[11px] font-medium text-ink-mute">
             <Link href="/privacy" className="underline-offset-2 hover:underline">
               Privacy
             </Link>

@@ -194,7 +194,7 @@ function PersonaSheet({ onDone }: { onDone: (ok: boolean) => void }) {
                 gender === g ? (g === 'M' ? 'border-mars bg-mars-soft text-mars-deep' : 'border-venus bg-venus-soft text-venus-deep') : 'border-paper-line bg-white'
               }`}
             >
-              {g === 'M' ? `♂ ${t.male}` : `♀ ${t.female}`}
+              {g === 'M' ? t.male : t.female}
             </button>
           ))}
         </div>

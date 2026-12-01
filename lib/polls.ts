@@ -67,6 +67,13 @@ export function toView(poll: Poll, votes: PollVote[], viewer: SubUser | null, la
     simulated: reveal ? sim : null,
     prediction: reveal ? poll.prediction : null,
     gap,
+    reactions: {
+      hit: poll.reactions?.hit ?? 0,
+      redflag: poll.reactions?.redflag ?? 0,
+      oof: poll.reactions?.oof ?? 0,
+      twist: poll.reactions?.twist ?? 0,
+    },
+    myReaction: viewer && poll.userReactions ? (poll.userReactions[viewer.uid] ?? null) : null,
   };
 }
 

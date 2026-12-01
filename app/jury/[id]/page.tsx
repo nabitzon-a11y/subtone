@@ -29,7 +29,7 @@ export default function PollDetailPage({ params }: { params: { id: string } }) {
       {!poll && !error && <div className="card h-72 animate-pulseSoft" />}
       {poll && <PollCard key={`${poll.id}-${lang}`} poll={poll} />}
       <Link href="/" className="btn-line w-full">
-        💬 {t.heroTitle}
+        {t.heroTitle}
       </Link>
     </div>
   );

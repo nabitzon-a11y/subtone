@@ -26,6 +26,7 @@ const schema = z.object({
   mySide: z.enum(['right', 'left']).default('right'),
   lang: z.enum(['ko', 'en']).default('ko'),
   slotId: z.string().max(64).optional(),
+  swapRetry: z.boolean().optional(),
 });
 
 /**
@@ -41,10 +42,11 @@ export const POST = withErrorHandling(async (req) => {
   rateLimit(`decode:${auth.uid}`, QUOTA.PER_MINUTE);
   const repo = getRepository();
 
-  // 쿼터 사전 확인
+  // 쿼터 사전 확인 (화자 반전 무료 재시도는 이미지가 있고 오늘 최소 1회 해독한 경우에만 허용)
   const pre = await repo.getUser(auth.uid);
   if (!pre) throw new HttpError(401, '다시 로그인해 주세요.', 'UNAUTHORIZED');
-  if (computeQuota(pre).remaining <= 0) {
+  const freeSwap = !!body.swapRetry && !!body.image && pre.usage.day === dayKey() && pre.usage.decodes >= 1;
+  if (!freeSwap && computeQuota(pre).remaining <= 0) {
     throw new HttpError(402, '오늘 해독 횟수를 모두 썼어요. 민심 투표로 보너스를 받거나 Pro 패스를 이용해 보세요.', 'QUOTA_EXCEEDED');
   }
 
@@ -67,7 +69,7 @@ export const POST = withErrorHandling(async (req) => {
     const u = await repo.getUser(auth.uid);
     if (!u) throw new HttpError(401, '다시 로그인해 주세요.', 'UNAUTHORIZED');
     rollDay(u);
-    u.usage.decodes += 1;
+    if (!freeSwap) u.usage.decodes += 1;
     if (slot) {
       const s = u.vault.find((x) => x.id === slot.id);
       if (s) {

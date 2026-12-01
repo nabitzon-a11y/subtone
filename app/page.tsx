@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Check, ClipboardPaste, Copy, ImagePlus, Loader2, Lock, ShieldCheck, X } from 'lucide-react';
+import { ArrowLeftRight, Ban, Check, ClipboardPaste, Copy, Download, Image as ImageIcon, ImagePlus, Lightbulb, Loader2, Lock, Scale, ShieldCheck, X } from 'lucide-react';
 import type { Category, DecodeResponse, DecodeResult, PassResponse, PollView, RelationSlot, UserProfile } from '@/types';
 import { useApp } from '@/components/AppProvider';
 import { DangerGauge } from '@/components/DangerGauge';
@@ -11,6 +11,7 @@ import { ApiError, api } from '@/lib/apiClient';
 import { CATEGORY_LABEL, RELATION_LABEL, SAMPLES } from '@/lib/i18n';
 import { compressImage } from '@/lib/image';
 import { scrubPII } from '@/lib/privacy';
+import { shareDecodeCard } from '@/lib/shareCard';
 
 const CATS: Category[] = ['couple', 'dating', 'work', 'family', 'friends', 'community'];
 
@@ -57,14 +58,16 @@ export default function DecodePage() {
     }
   };
 
-  const run = async (override?: { text: string; category: Category }) => {
+  const run = async (opts?: { text?: string; category?: Category; side?: 'right' | 'left'; swapRetry?: boolean }) => {
+    const nextSide = opts?.side ?? mySide;
     const body = {
-      text: override ? override.text : text,
-      image: override ? undefined : image ? { mime: image.mime, base64: image.base64 } : undefined,
-      category: override ? override.category : category,
-      mySide,
+      text: opts?.text !== undefined ? opts.text : text,
+      image: opts?.text !== undefined ? undefined : image ? { mime: image.mime, base64: image.base64 } : undefined,
+      category: opts?.category ?? category,
+      mySide: nextSide,
       lang,
       slotId: slotId || undefined,
+      swapRetry: opts?.swapRetry,
     };
     if (!body.text.trim() && !body.image) return;
     setBusy(true);
@@ -89,6 +92,13 @@ export default function DecodePage() {
     void run({ text: s.text, category: s.category });
   };
 
+  const swapAndRetry = () => {
+    if (!image) return;
+    const flipped = mySide === 'right' ? 'left' : 'right';
+    setMySide(flipped);
+    void run({ side: flipped, swapRetry: true });
+  };
+
   if (ready && authError && !profile) {
     return (
       <div className="card p-6 text-center">
@@ -103,11 +113,10 @@ export default function DecodePage() {
   return (
     <div className="space-y-4">
       <section className="pt-2">
-        <h1 className="font-serif text-[28px] font-black leading-tight">{t.heroTitle}</h1>
-        <p className="mt-1.5 text-sm leading-relaxed text-ink-mute">{t.heroSub}</p>
+        <h1 className="font-display text-[26px] font-extrabold leading-tight tracking-[-0.03em]">{t.heroTitle}</h1>
+        <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-mute">{t.heroSub}</p>
       </section>
 
-      {/* 입력 카드 */}
       <section className="card p-4">
         <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
           {CATS.map((c) => (
@@ -122,17 +131,17 @@ export default function DecodePage() {
           onChange={(e) => setText(e.target.value.slice(0, 1500))}
           placeholder={t.inputPlaceholder}
           rows={5}
-          className="mt-3 w-full resize-none rounded-2xl border border-paper-line bg-paper px-3 py-3 text-[15px] leading-relaxed outline-none placeholder:text-ink-mute/60 focus:border-ink-soft"
+          className="mt-3 w-full resize-none rounded-2xl border border-paper-line bg-paper px-3.5 py-3 text-[14.5px] leading-relaxed outline-none placeholder:text-ink-mute/60 focus:border-ink-soft"
         />
 
         {image && (
           <div className="mt-2 flex items-center justify-between rounded-2xl border border-dashed border-paper-line bg-paper-deep px-3 py-2">
-            <span className="text-xs font-semibold text-ink-soft">
-              🖼️ {Math.round(image.bytes / 1024)}KB · {t.mySide}:
-              <button onClick={() => setMySide('right')} className={`ml-1.5 rounded-full px-2 py-0.5 ${mySide === 'right' ? 'bg-ink text-white' : 'bg-white'}`}>
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-soft">
+              <ImageIcon size={13} /> {Math.round(image.bytes / 1024)}KB · {t.mySide}:
+              <button onClick={() => setMySide('right')} className={`ml-1 rounded-full px-2 py-0.5 ${mySide === 'right' ? 'bg-ink text-white' : 'bg-white'}`}>
                 {t.sideRight}
               </button>
-              <button onClick={() => setMySide('left')} className={`ml-1 rounded-full px-2 py-0.5 ${mySide === 'left' ? 'bg-ink text-white' : 'bg-white'}`}>
+              <button onClick={() => setMySide('left')} className={`rounded-full px-2 py-0.5 ${mySide === 'left' ? 'bg-ink text-white' : 'bg-white'}`}>
                 {t.sideLeft}
               </button>
             </span>
@@ -142,12 +151,12 @@ export default function DecodePage() {
           </div>
         )}
 
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
           <button onClick={paste} className="chip">
-            <ClipboardPaste size={13} /> {t.paste}
+            <ClipboardPaste size={12} /> {t.paste}
           </button>
           <button onClick={() => fileRef.current?.click()} className="chip">
-            <ImagePlus size={13} /> {t.attach}
+            <ImagePlus size={12} /> {t.attach}
           </button>
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
           {slots.length > 0 && (
@@ -162,20 +171,19 @@ export default function DecodePage() {
           )}
         </div>
 
-        <button className="btn-ink mt-3 w-full py-3.5 text-[15px]" disabled={busy || !ready || (!text.trim() && !image)} onClick={() => run()}>
-          {busy ? <Loader2 size={18} className="animate-spin" /> : null}
+        <button className="btn-ink mt-3 w-full py-3.5 text-[14.5px]" disabled={busy || !ready || (!text.trim() && !image)} onClick={() => run()}>
+          {busy ? <Loader2 size={17} className="animate-spin" /> : null}
           {busy ? t.decoding : t.decode}
         </button>
 
-        <div className="mt-2 flex items-center justify-between text-[11px] font-semibold text-ink-mute">
+        <div className="mt-2.5 flex items-center justify-between text-[11px] font-semibold text-ink-mute">
           <span className="inline-flex items-center gap-1">
             <ShieldCheck size={13} className="text-heat-safe" /> {t.privacyBadge}
           </span>
-          {quota && <span>{t.quotaLeft(quota.remaining, quota.limit)}</span>}
+          {quota && <span className="tabular-nums">{t.quotaLeft(quota.remaining, quota.limit)}</span>}
         </div>
       </section>
 
-      {/* 예시 */}
       {!result && (
         <section>
           <p className="label mb-2 px-1">{t.samples}</p>
@@ -185,7 +193,7 @@ export default function DecodePage() {
                 key={s.label}
                 disabled={busy || !ready}
                 onClick={() => trySample(s)}
-                className="rounded-2xl border border-paper-line bg-white px-3 py-3 text-left text-[13px] font-semibold leading-snug shadow-card transition active:scale-[0.98]"
+                className="rounded-2xl border border-paper-line bg-white px-3.5 py-3 text-left text-[12.5px] font-semibold leading-snug shadow-card transition active:scale-[0.98]"
               >
                 {s.label}
               </button>
@@ -210,17 +218,36 @@ export default function DecodePage() {
       )}
 
       <div ref={resultRef} className="scroll-mt-20">
-        {result && <ResultCard result={result} profile={profile} />}
+        {result && <ResultCard result={result} profile={profile} canSwap={!!image && !busy} onSwap={swapAndRetry} />}
       </div>
     </div>
   );
 }
 
-/* ------------------------------------------------------------------ */
-
-function ResultCard({ result, profile }: { result: DecodeResult; profile: UserProfile | null }) {
-  const { t } = useApp();
+function ResultCard({
+  result,
+  profile,
+  canSwap,
+  onSwap,
+}: {
+  result: DecodeResult;
+  profile: UserProfile | null;
+  canSwap: boolean;
+  onSwap: () => void;
+}) {
+  const { t, lang, toast } = useApp();
   const tempLabel = result.temperature === 'DANGER' ? t.tempDANGER : result.temperature === 'CAUTION' ? t.tempCAUTION : t.tempSAFE;
+
+  const savePng = async () => {
+    const res = await shareDecodeCard({
+      danger: result.danger,
+      tempLabel,
+      surface: result.surface,
+      hidden: result.hidden,
+      lang,
+    });
+    if (res === 'downloaded') toast(t.cardSaved);
+  };
 
   return (
     <div className="space-y-3">
@@ -236,12 +263,12 @@ function ResultCard({ result, profile }: { result: DecodeResult; profile: UserPr
 
         <div className="mt-4 space-y-2">
           {result.surface && (
-            <div className="rounded-2xl bg-paper-deep px-3 py-2.5">
+            <div className="rounded-2xl bg-paper-deep px-3.5 py-2.5">
               <p className="label">{t.surface}</p>
-              <p className="mt-0.5 text-sm text-ink-soft">{result.surface}</p>
+              <p className="mt-0.5 text-[13.5px] text-ink-soft">{result.surface}</p>
             </div>
           )}
-          <div className="rounded-2xl border-2 border-ink px-3 py-2.5">
+          <div className="rounded-2xl border-2 border-ink px-3.5 py-3">
             <p className="label text-ink">{t.hidden}</p>
             <p className="mt-0.5 text-[15px] font-bold leading-relaxed">{result.hidden}</p>
           </div>
@@ -261,11 +288,22 @@ function ResultCard({ result, profile }: { result: DecodeResult; profile: UserPr
         )}
 
         {result.vaultInsight && (
-          <div className="mt-3 rounded-2xl bg-pro-soft px-3 py-2.5">
+          <div className="mt-3 rounded-2xl bg-pro-soft px-3.5 py-2.5">
             <p className="label text-pro-deep">{t.vaultInsight}</p>
-            <p className="mt-0.5 text-sm font-semibold">{result.vaultInsight}</p>
+            <p className="mt-0.5 text-[13.5px] font-semibold">{result.vaultInsight}</p>
           </div>
         )}
+
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button onClick={savePng} className="chip">
+            <Download size={12} /> {t.saveCard}
+          </button>
+          {canSwap && (
+            <button onClick={onSwap} className="chip">
+              <ArrowLeftRight size={12} /> {t.swapSide}
+            </button>
+          )}
+        </div>
       </section>
 
       <section className="card animate-rise p-4">
@@ -275,9 +313,22 @@ function ResultCard({ result, profile }: { result: DecodeResult; profile: UserPr
             <ReplyRow key={k} label={t[k]} text={result.replies[k]} tone={k} />
           ))}
         </div>
+
+        {result.avoid && (
+          <div className="mt-2.5 rounded-2xl border border-heat-danger/25 bg-red-50/60 px-3.5 py-2.5">
+            <p className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-heat-danger">
+              <Ban size={11} /> {t.avoid}
+            </p>
+            <p className="mt-1 text-[13.5px] font-medium text-ink-soft line-through decoration-heat-danger/40">{result.avoid}</p>
+          </div>
+        )}
+
         {result.tip && (
-          <p className="mt-3 rounded-xl bg-paper-deep px-3 py-2 text-[13px] text-ink-soft">
-            💡 <span className="font-bold">{t.tip}</span> · {result.tip}
+          <p className="mt-3 flex items-start gap-2 rounded-xl bg-paper-deep px-3 py-2.5 text-[13px] text-ink-soft">
+            <Lightbulb size={15} className="mt-0.5 shrink-0 text-ink" />
+            <span>
+              <span className="font-bold">{t.tip}</span> · {result.tip}
+            </span>
           </p>
         )}
         {result.source === 'engine' && <p className="mt-2 text-right text-[10px] text-ink-mute">{t.engineNote}</p>}
@@ -304,7 +355,7 @@ function ReplyRow({ label, text, tone }: { label: string; text: string; tone: 'w
   return (
     <div className="rounded-2xl border border-paper-line bg-white p-3">
       <div className="flex items-center justify-between">
-        <span className={`rounded-full px-2 py-0.5 text-[11px] font-black ${color}`}>{label}</span>
+        <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${color}`}>{label}</span>
         <button onClick={copy} className="inline-flex items-center gap-1 text-[11px] font-bold text-ink-soft">
           {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? t.copied : t.copy}
         </button>
@@ -343,12 +394,14 @@ function AskJury({ result, profile }: { result: DecodeResult; profile: UserProfi
 
   return (
     <section className="card animate-rise overflow-hidden">
-      <div className="flex h-1.5">
+      <div className="flex h-1">
         <div className="flex-1 bg-mars" />
         <div className="flex-1 bg-venus" />
       </div>
       <div className="p-4">
-        <p className="font-serif text-lg font-black">⚖️ {t.askJury}</p>
+        <p className="flex items-center gap-1.5 font-display text-[17px] font-extrabold tracking-tight">
+          <Scale size={17} /> {t.askJury}
+        </p>
         <p className="mt-0.5 text-[12px] text-ink-mute">{t.askJurySub}</p>
         <label className="label mt-3 block">{t.noteLabel}</label>
         <input

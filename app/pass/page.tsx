@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Loader2, Plus, Trash2 } from 'lucide-react';
-import type { PassResponse, RelationKind, RelationSlot, UserProfile } from '@/types';
+import { Check, ChevronRight, Clock, Flame, Loader2, Plus, ShieldCheck, Sparkles, Trash2 } from 'lucide-react';
+import type { LedgerEntry, PassResponse, RelationKind, RelationSlot, UserProfile } from '@/types';
 import { useApp } from '@/components/AppProvider';
 import { api } from '@/lib/apiClient';
 import { PASS, PERSONA_LOCK_DAYS, VAULT } from '@/lib/constants';
@@ -16,6 +16,7 @@ export default function PassPage() {
   const { t, lang, ready, profile, setProfile, mode, paymentsMode, requirePersona, toast } = useApp();
   const [data, setData] = useState<PassResponse | null>(null);
   const [stage, setStage] = useState<PayStage | null>(null);
+  const [receipt, setReceipt] = useState<LedgerEntry | null>(null);
 
   const load = useCallback(() => {
     api<PassResponse>('/api/pass')
@@ -51,25 +52,24 @@ export default function PassPage() {
 
   return (
     <div className="space-y-4 pt-2">
-      {/* 눈치 지수 */}
       <section className="card p-4">
         <div className="flex items-center justify-between">
           <div>
             <p className="label">{t.senseTitle}</p>
-            <p className="mt-1 text-3xl font-black tabular-nums">{p.sense}</p>
+            <p className="mt-1 font-display text-3xl font-extrabold tabular-nums tracking-tight">{p.sense}</p>
           </div>
           <div className="text-right">
-            <span className="rounded-full bg-ink px-3 py-1 text-xs font-black text-paper">{p.senseTier}</span>
-            <p className="mt-2 text-[12px] font-bold text-ink-mute">
-              🔥 {t.streak(p.streak)} · {t.votes(p.votesTotal)}
+            <span className="rounded-full bg-ink px-3 py-1 text-[11px] font-extrabold tracking-wide text-paper">{p.senseTier}</span>
+            <p className="mt-2 inline-flex items-center justify-end gap-1 text-[12px] font-bold text-ink-mute">
+              <Flame size={13} className="text-venus" /> {t.streak(p.streak)} · {t.votes(p.votesTotal)}
             </p>
           </div>
         </div>
-        <div className="mt-3 flex items-center justify-between rounded-xl bg-paper-deep px-3 py-2 text-[12px]">
-          <span className="font-bold text-ink-soft">{t.persona}</span>
+        <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-paper-deep px-3 py-2.5 text-[12px]">
+          <span className="shrink-0 whitespace-nowrap font-bold text-ink-soft">{t.persona}</span>
           {p.persona ? (
-            <span className="font-semibold">
-              {p.persona.gender === 'M' ? `♂ ${t.male}` : `♀ ${t.female}`} · {AGE_LABEL[lang][p.persona.ageBand]} ·{' '}
+            <span className="truncate text-right font-semibold">
+              {p.persona.gender === 'M' ? t.male : t.female} · {AGE_LABEL[lang][p.persona.ageBand]} ·{' '}
               <span className="text-ink-mute">
                 {t.personaLocked(fmtDate(new Date(Date.parse(p.persona.lockedAt) + PERSONA_LOCK_DAYS * 86_400_000).toISOString(), lang))}
               </span>
@@ -82,16 +82,15 @@ export default function PassPage() {
         </div>
       </section>
 
-      {/* Pro 패스 카드 */}
       <section className="relative overflow-hidden rounded-[28px] bg-ink p-5 text-paper shadow-dock">
         <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-venus/30 blur-2xl" />
         <div className="pointer-events-none absolute -bottom-12 -left-8 h-40 w-40 rounded-full bg-mars/30 blur-2xl" />
         <div className="relative">
           <div className="flex items-center justify-between">
-            <span className="font-serif text-xl font-black">
-              {t.passTitle} <span className="text-pro">✦</span>
+            <span className="inline-flex items-center gap-1.5 font-display text-xl font-extrabold tracking-tight">
+              <Sparkles size={17} className="text-pro" /> {t.passTitle}
             </span>
-            <span className={`rounded-full px-2.5 py-1 text-[11px] font-black ${p.isPro ? 'bg-pro text-ink' : 'bg-paper/15 text-paper'}`}>
+            <span className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold ${p.isPro ? 'bg-pro text-ink' : 'bg-paper/15 text-paper'}`}>
               {p.isPro ? t.proActive : t.free}
             </span>
           </div>
@@ -100,18 +99,20 @@ export default function PassPage() {
 
           <ul className="mt-4 space-y-1.5 text-[13px]">
             {[t.benefit1, t.benefit2, t.benefit3, t.benefit4].map((b) => (
-              <li key={b} className="flex gap-2">
-                <span className="text-pro">✓</span>
-                {b}
+              <li key={b} className="flex items-start gap-2">
+                <Check size={14} strokeWidth={3} className="mt-0.5 shrink-0 text-pro" />
+                <span>{b}</span>
               </li>
             ))}
           </ul>
 
-          <div className="mt-4 rounded-2xl bg-paper/10 px-3 py-2 text-[12px]">
-            {t.quotaLeft(p.quota.remaining, p.quota.limit)}
-          </div>
+          <div className="mt-4 rounded-2xl bg-paper/10 px-3 py-2 text-[12px] tabular-nums">{t.quotaLeft(p.quota.remaining, p.quota.limit)}</div>
 
-          {nudge && <p className="mt-3 text-[12px] font-bold text-venus">⏰ {t.renewNudge}</p>}
+          {nudge && (
+            <p className="mt-3 inline-flex items-center gap-1 text-[12px] font-bold text-venus">
+              <Clock size={13} /> {t.renewNudge}
+            </p>
+          )}
 
           <button className="btn-pro mt-4 w-full py-3.5" disabled={!!stage} onClick={buy}>
             {stage ? <Loader2 size={16} className="animate-spin" /> : null}
@@ -124,12 +125,15 @@ export default function PassPage() {
         </div>
       </section>
 
-      <Vault slots={data?.vault ?? []} profile={p} onChange={(v, prof) => {
-        setData((d) => (d ? { ...d, vault: v, profile: prof } : d));
-        setProfile(prof);
-      }} />
+      <Vault
+        slots={data?.vault ?? []}
+        profile={p}
+        onChange={(v, prof) => {
+          setData((d) => (d ? { ...d, vault: v, profile: prof } : d));
+          setProfile(prof);
+        }}
+      />
 
-      {/* 결제 내역 */}
       <section className="card p-4">
         <p className="label mb-2">{t.ledger}</p>
         {!data?.ledger.length ? (
@@ -137,19 +141,61 @@ export default function PassPage() {
         ) : (
           <ul className="divide-y divide-paper-line">
             {data.ledger.map((e) => (
-              <li key={e.id} className="flex items-center justify-between py-2 text-[13px]">
-                <div>
-                  <p className="font-semibold">{e.memo}</p>
-                  <p className="text-[11px] text-ink-mute">
-                    {fmtDate(e.createdAt, lang)} → {fmtDate(e.periodEnd, lang)} {e.mock && `· ${t.mockPay}`}
-                  </p>
-                </div>
-                <span className="font-black tabular-nums">{e.amount} π</span>
+              <li key={e.id}>
+                <button onClick={() => setReceipt(e)} className="flex w-full items-center justify-between py-2.5 text-left text-[13px]">
+                  <div>
+                    <p className="font-semibold">{e.memo}</p>
+                    <p className="text-[11px] text-ink-mute">
+                      {fmtDate(e.createdAt, lang)} → {fmtDate(e.periodEnd, lang)} {e.mock && `· ${t.mockPay}`}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 font-extrabold tabular-nums">
+                    {e.amount} π <ChevronRight size={14} className="text-ink-mute" />
+                  </span>
+                </button>
               </li>
             ))}
           </ul>
         )}
       </section>
+
+      {receipt && <ReceiptModal entry={receipt} lang={lang} onClose={() => setReceipt(null)} />}
+    </div>
+  );
+}
+
+function ReceiptModal({ entry, lang, onClose }: { entry: LedgerEntry; lang: 'ko' | 'en'; onClose: () => void }) {
+  const { t } = useApp();
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/45 backdrop-blur-[2px]" onClick={onClose}>
+      <div className="w-full max-w-md animate-rise rounded-t-[28px] bg-paper p-5 pb-8" onClick={(e) => e.stopPropagation()}>
+        <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-paper-line" />
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-lg font-extrabold">{t.receiptTitle}</h2>
+          <span className="inline-flex items-center gap-1 rounded-full bg-pro-soft px-2.5 py-0.5 text-[10px] font-extrabold text-pro-deep">
+            <ShieldCheck size={12} /> PiRC2-Compat
+          </span>
+        </div>
+        <div className="mt-4 space-y-2.5 rounded-2xl border border-paper-line bg-white p-4 text-[12.5px]">
+          <Row label="Plan" value={entry.memo} />
+          <Row label="Amount" value={`${entry.amount} π${entry.mock ? ` (${t.mockPay})` : ''}`} />
+          <Row label={t.receiptPeriodEnd} value={fmtDate(entry.periodEnd, lang)} />
+          <Row label="Payment ID" value={entry.paymentId} mono />
+          <Row label="TxID" value={entry.txid} mono />
+        </div>
+        <button className="btn-ink mt-4 w-full" onClick={onClose}>
+          {t.receiptClose}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Row({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <span className="shrink-0 font-bold text-ink-mute">{label}</span>
+      <span className={`break-all text-right font-semibold ${mono ? 'font-mono text-[11px]' : ''}`}>{value}</span>
     </div>
   );
 }
@@ -190,10 +236,10 @@ function Vault({ slots, profile, onChange }: { slots: RelationSlot[]; profile: U
     <section className="card p-4">
       <div className="flex items-center justify-between">
         <div>
-          <p className="font-serif text-lg font-black">🗂️ {t.vaultTitle}</p>
+          <p className="font-display text-lg font-extrabold tracking-tight">{t.vaultTitle}</p>
           <p className="text-[12px] text-ink-mute">{t.vaultSub}</p>
         </div>
-        <span className="text-[12px] font-black tabular-nums text-ink-mute">
+        <span className="text-[12px] font-extrabold tabular-nums text-ink-mute">
           {slots.length}/{limit}
         </span>
       </div>
@@ -219,7 +265,7 @@ function Vault({ slots, profile, onChange }: { slots: RelationSlot[]; profile: U
                     <div
                       key={i}
                       className="flex-1 rounded-t"
-                      style={{ height: `${Math.max(8, h.danger)}%`, background: h.danger >= 70 ? '#EF4444' : h.danger >= 40 ? '#F59E0B' : '#22C55E' }}
+                      style={{ height: `${Math.max(8, h.danger)}%`, background: h.danger >= 70 ? '#DC2626' : h.danger >= 40 ? '#D97706' : '#16A34A' }}
                     />
                   ))}
                 </div>

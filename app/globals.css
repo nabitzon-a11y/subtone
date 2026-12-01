@@ -8,28 +8,23 @@
 
 html,
 body {
-  background: #fbf9f5;
-  color: #18181b;
+  background: #faf8f4;
+  color: #111113;
   -webkit-tap-highlight-color: transparent;
-}
-
-body {
-  background-image: radial-gradient(rgba(24, 24, 27, 0.035) 1px, transparent 1px);
-  background-size: 18px 18px;
 }
 
 @layer components {
   .card {
-    @apply rounded-3xl border border-paper-line bg-white shadow-card;
+    @apply rounded-[24px] border border-paper-line/90 bg-white shadow-card;
   }
   .chip {
-    @apply inline-flex items-center gap-1 rounded-full border border-paper-line bg-white px-3 py-1.5 text-xs font-semibold text-ink-soft transition active:scale-95;
+    @apply inline-flex items-center gap-1.5 rounded-full border border-paper-line bg-white px-3 py-1.5 text-[12px] font-semibold tracking-tight text-ink-soft transition active:scale-95;
   }
   .chip-on {
     @apply border-ink bg-ink text-white;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-[14px] font-bold tracking-tight transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45;
   }
   .btn-ink {
     @apply btn bg-ink text-white;
@@ -41,13 +36,13 @@ body {
     @apply btn bg-pro text-ink;
   }
   .label {
-    @apply text-[11px] font-bold uppercase tracking-[0.12em] text-ink-mute;
+    @apply text-[10px] font-bold uppercase tracking-[0.14em] text-ink-mute;
   }
   .bubble-me {
-    @apply ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-[#FEE500] px-3 py-2 text-sm text-ink;
+    @apply ml-auto max-w-[82%] rounded-2xl rounded-br-sm bg-[#111113] px-3.5 py-2.5 text-[13.5px] leading-snug text-white;
   }
   .bubble-them {
-    @apply mr-auto max-w-[80%] rounded-2xl rounded-bl-md border border-paper-line bg-white px-3 py-2 text-sm text-ink;
+    @apply mr-auto max-w-[82%] rounded-2xl rounded-bl-sm border border-paper-line bg-white px-3.5 py-2.5 text-[13.5px] leading-snug text-ink;
   }
 }
 
