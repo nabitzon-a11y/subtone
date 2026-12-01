@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  background: #fbf9f5;
+  color: #18181b;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-image: radial-gradient(rgba(24, 24, 27, 0.035) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+@layer components {
+  .card {
+    @apply rounded-3xl border border-paper-line bg-white shadow-card;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-paper-line bg-white px-3 py-1.5 text-xs font-semibold text-ink-soft transition active:scale-95;
+  }
+  .chip-on {
+    @apply border-ink bg-ink text-white;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-ink {
+    @apply btn bg-ink text-white;
+  }
+  .btn-line {
+    @apply btn border border-paper-line bg-white text-ink;
+  }
+  .btn-pro {
+    @apply btn bg-pro text-ink;
+  }
+  .label {
+    @apply text-[11px] font-bold uppercase tracking-[0.12em] text-ink-mute;
+  }
+  .bubble-me {
+    @apply ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-[#FEE500] px-3 py-2 text-sm text-ink;
+  }
+  .bubble-them {
+    @apply mr-auto max-w-[80%] rounded-2xl rounded-bl-md border border-paper-line bg-white px-3 py-2 text-sm text-ink;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
