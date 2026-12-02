@@ -14,7 +14,7 @@ const config: Config = {
         ink: { DEFAULT: '#111113', soft: '#3A3A40', mute: '#71717A' },
         venus: { DEFAULT: '#FF4D6D', soft: '#FFE8ED', deep: '#D91B42' },
         mars: { DEFAULT: '#00A3AD', bright: '#00C2CB', soft: '#DCF6F7', deep: '#0E7490' },
-        pro: { DEFAULT: '#A3E635', soft: '#ECFCCB', deep: '#3F6212' },
+        pro: { DEFAULT: '#E6B84C', soft: '#FBF3DC', deep: '#8C6208' },
         heat: { safe: '#16A34A', warn: '#D97706', danger: '#DC2626' },
       },
       fontFamily: {

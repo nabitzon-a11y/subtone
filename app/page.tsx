@@ -151,8 +151,13 @@ export default function DecodePage() {
         <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-mute">{t.heroSub}</p>
       </section>
 
-      <section className="card p-4">
-        <div className="fade-x no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 pr-6">
+      <section className="card overflow-hidden">
+        <div className="flex h-1">
+          <div className="flex-1 bg-mars" />
+          <div className="flex-1 bg-venus" />
+        </div>
+        <div className="p-4">
+          <div className="fade-x no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 pr-6">
           {CATS.map((c) => (
             <button key={c} onClick={() => setCategory(c)} className={`chip shrink-0 ${category === c ? 'chip-on' : ''}`}>
               {CATEGORY_LABEL[lang][c]}
@@ -226,6 +231,7 @@ export default function DecodePage() {
             <ShieldCheck size={13} className="text-heat-safe" /> {t.privacyBadge}
           </span>
           {quota && <span className="tabular-nums">{t.quotaLeft(quota.remaining, quota.limit)}</span>}
+        </div>
         </div>
       </section>
 
