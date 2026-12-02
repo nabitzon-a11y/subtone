@@ -135,6 +135,11 @@ export class SupabaseRepository implements Repository {
     return rows.map((r) => this.toVote(r));
   }
 
+  async listAllVotes() {
+    const rows = await this.request<VoteRow[]>('/st_votes?select=*');
+    return rows.map((r) => this.toVote(r));
+  }
+
   async listVotesByUser(uid: string) {
     const rows = await this.request<VoteRow[]>(`/st_votes?select=*&uid=eq.${this.q(uid)}`);
     return rows.map((r) => this.toVote(r));

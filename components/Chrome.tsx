@@ -57,7 +57,7 @@ export function Dock() {
     { href: '/pass', label: t.navPass, icon: Sparkles, active: path.startsWith('/pass') },
   ];
   return (
-    <nav className="fixed inset-x-0 z-40 flex justify-center px-4" style={{ bottom: 'calc(1.75rem + env(safe-area-inset-bottom))' }}>
+    <nav className="fixed inset-x-0 z-40 flex justify-center px-4" style={{ bottom: 'calc(4.25rem + env(safe-area-inset-bottom))' }}>
       <div className="flex items-center gap-1 rounded-full bg-ink/95 p-1.5 shadow-dock backdrop-blur-md">
         {items.map(({ href, label, icon: Icon, active }) => (
           <Link

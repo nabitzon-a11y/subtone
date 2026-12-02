@@ -64,6 +64,10 @@ export class MemoryRepository implements Repository {
     return this.data.votes.filter((v) => v.pollId === pollId).map(clone);
   }
 
+  async listAllVotes() {
+    return this.data.votes.map(clone);
+  }
+
   async listVotesByUser(uid: string) {
     return this.data.votes.filter((v) => v.uid === uid).map(clone);
   }

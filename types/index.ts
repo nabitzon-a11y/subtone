@@ -285,6 +285,7 @@ export interface Repository {
   /** (pollId, uid) 중복 시 409 DUPLICATE */
   addVote(vote: PollVote): Promise<void>;
   listVotes(pollId: string): Promise<PollVote[]>;
+  listAllVotes(): Promise<PollVote[]>;
   listVotesByUser(uid: string): Promise<PollVote[]>;
   getPayment(paymentId: string): Promise<PaymentRecord | null>;
   savePayment(record: PaymentRecord): Promise<PaymentRecord>;

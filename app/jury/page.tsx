@@ -17,13 +17,25 @@ export default function JuryPage() {
 
   useEffect(() => {
     if (!ready) return;
-    setPolls(null);
+    const cacheKey = `st_jury_${lang}_${filter}`;
+    try {
+      const cached = window.sessionStorage.getItem(cacheKey);
+      if (cached) setPolls(JSON.parse(cached) as PollView[]);
+      else setPolls(null);
+    } catch {
+      setPolls(null);
+    }
     api<{ polls: PollView[]; profile: UserProfile | null }>(`/api/polls?lang=${lang}&category=${filter}`)
       .then((r) => {
         setPolls(r.polls);
         if (r.profile) setProfile(r.profile);
+        try {
+          window.sessionStorage.setItem(cacheKey, JSON.stringify(r.polls));
+        } catch {
+          /* 무시 */
+        }
       })
-      .catch(() => setPolls([]));
+      .catch(() => setPolls((prev) => prev ?? []));
   }, [ready, lang, filter, setProfile]);
 
   const q = profile?.quota;
