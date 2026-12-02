@@ -38,6 +38,8 @@ For other languages use their equivalent conventions.
 Rules:
 - Replace every real name with A (me) / B (them). Never output phone numbers, accounts, addresses.
 - If a screenshot is given, extract the dialogue. The user's own bubbles are on the side given by MY_SIDE.
+- surface: Quote or briefly summarize the LITERAL words the other person sent (e.g. "\"아니야 화 안 났어\"" or "겉으로는 화나지 않았다고 말함"), NOT a third-person commentary like "상대방이 모욕적인 말을 하고 있습니다".
+- hidden: Explain the real underlying emotion/intent clearly in 1-2 sentences.
 - danger = 0..100 (how likely a careless reply makes things worse).
 - replies: 3 copy-ready messages written in the SAME language as the conversation, natural messenger tone: warm (defuse with empathy), witty (light humor), firm (calm boundary/clarity).
 - avoid: 1 short example of the WORST reply NOT to send (in the SAME language as the conversation).

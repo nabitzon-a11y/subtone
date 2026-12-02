@@ -65,19 +65,23 @@ export default function PassPage() {
             </p>
           </div>
         </div>
-        <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-paper-deep px-3 py-2.5 text-[12px]">
-          <span className="shrink-0 whitespace-nowrap font-bold text-ink-soft">{t.persona}</span>
-          {p.persona ? (
-            <span className="truncate text-right font-semibold">
-              {p.persona.gender === 'M' ? t.male : t.female} · {AGE_LABEL[lang][p.persona.ageBand]} ·{' '}
-              <span className="text-ink-mute">
-                {t.personaLocked(fmtDate(new Date(Date.parse(p.persona.lockedAt) + PERSONA_LOCK_DAYS * 86_400_000).toISOString(), lang))}
+        <div className="mt-3 rounded-xl bg-paper-deep px-3 py-2.5 text-[12px]">
+          <div className="flex items-center justify-between gap-2">
+            <span className="shrink-0 whitespace-nowrap font-bold text-ink-soft">{t.persona}</span>
+            {p.persona ? (
+              <span className="font-bold">
+                {p.persona.gender === 'M' ? t.male : t.female} · {AGE_LABEL[lang][p.persona.ageBand]}
               </span>
-            </span>
-          ) : (
-            <button className="font-bold text-mars-deep" onClick={() => requirePersona()}>
-              {t.personaTitle} →
-            </button>
+            ) : (
+              <button className="font-bold text-mars-deep" onClick={() => requirePersona()}>
+                {t.personaTitle} →
+              </button>
+            )}
+          </div>
+          {p.persona && (
+            <p className="mt-1 text-right text-[11px] text-ink-mute">
+              {t.personaLocked(fmtDate(new Date(Date.parse(p.persona.lockedAt) + PERSONA_LOCK_DAYS * 86_400_000).toISOString(), lang))}
+            </p>
           )}
         </div>
       </section>

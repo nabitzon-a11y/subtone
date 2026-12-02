@@ -33,8 +33,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AppProvider>
           <DemoBanner />
           <Header />
-          <main className="mx-auto max-w-md px-4 pb-32 pt-4">{children}</main>
-          <footer className="mx-auto max-w-md px-4 pb-28 text-center text-[11px] font-medium text-ink-mute">
+          <main className="mx-auto max-w-md px-4 pb-36 pt-4">{children}</main>
+          <footer className="mx-auto max-w-md px-4 pb-32 text-center text-[11px] font-medium text-ink-mute">
             <Link href="/privacy" className="underline-offset-2 hover:underline">
               Privacy
             </Link>

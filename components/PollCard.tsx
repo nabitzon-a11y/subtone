@@ -177,23 +177,26 @@ export function PollCard({ poll: initial, compact = false }: { poll: PollView; c
         )}
 
         {/* 공감 스탬프 4종 (무이모지) */}
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {REACTIONS.map((key) => {
-            const active = poll.myReaction === key;
-            const count = poll.reactions?.[key] ?? 0;
-            return (
-              <button
-                key={key}
-                onClick={() => react(key)}
-                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold transition active:scale-95 ${
-                  active ? 'border-ink bg-ink text-white' : 'border-paper-line bg-paper text-ink-soft'
-                }`}
-              >
-                <span>{REACTION_LABEL[lang][key]}</span>
-                {count > 0 && <span className="tabular-nums opacity-75">{count}</span>}
-              </button>
-            );
-          })}
+        <div className="mt-3">
+          <p className="label mb-1.5">{t.reactionTitle}</p>
+          <div className="flex flex-wrap gap-1.5">
+            {REACTIONS.map((key) => {
+              const active = poll.myReaction === key;
+              const count = poll.reactions?.[key] ?? 0;
+              return (
+                <button
+                  key={key}
+                  onClick={() => react(key)}
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold transition active:scale-95 ${
+                    active ? 'border-ink bg-ink text-white' : 'border-paper-line bg-paper text-ink-soft'
+                  }`}
+                >
+                  <span>{REACTION_LABEL[lang][key]}</span>
+                  {count > 0 && <span className="tabular-nums opacity-75">{count}</span>}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="mt-3 flex items-center justify-between border-t border-paper-line/70 pt-3">

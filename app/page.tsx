@@ -389,9 +389,17 @@ function ResultCard({
       <section className="card animate-rise p-4">
         <p className="label mb-2">{t.replies}</p>
         <div className="space-y-2">
-          {(['warm', 'witty', 'firm'] as const).map((k) => (
-            <ReplyRow key={k} label={t[k]} text={result.replies[k]} tone={k} />
-          ))}
+          {(['warm', 'witty', 'firm'] as const).map((k) => {
+            const best =
+              result.category === 'work' || result.category === 'community'
+                ? k === 'firm'
+                : result.temperature === 'DANGER'
+                  ? k === 'warm'
+                  : result.temperature === 'CAUTION'
+                    ? k === 'witty'
+                    : k === 'warm';
+            return <ReplyRow key={k} label={t[k]} text={result.replies[k]} tone={k} recommended={best} />;
+          })}
         </div>
 
         {result.avoid && (
@@ -419,7 +427,7 @@ function ResultCard({
   );
 }
 
-function ReplyRow({ label, text, tone }: { label: string; text: string; tone: 'warm' | 'witty' | 'firm' }) {
+function ReplyRow({ label, text, tone, recommended }: { label: string; text: string; tone: 'warm' | 'witty' | 'firm'; recommended?: boolean }) {
   const { t } = useApp();
   const [copied, setCopied] = useState(false);
   const color = tone === 'warm' ? 'bg-venus-soft text-venus-deep' : tone === 'witty' ? 'bg-pro-soft text-pro-deep' : 'bg-mars-soft text-mars-deep';
@@ -433,9 +441,12 @@ function ReplyRow({ label, text, tone }: { label: string; text: string; tone: 'w
     }
   };
   return (
-    <div className="rounded-2xl border border-paper-line bg-white p-3">
+    <div className={`rounded-2xl border bg-white p-3 ${recommended ? 'border-ink/40 ring-1 ring-ink/10' : 'border-paper-line'}`}>
       <div className="flex items-center justify-between">
-        <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${color}`}>{label}</span>
+        <div className="flex items-center gap-1.5">
+          <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${color}`}>{label}</span>
+          {recommended && <span className="rounded-full bg-ink px-2 py-0.5 text-[10px] font-extrabold text-paper">{t.recommended}</span>}
+        </div>
         <button onClick={copy} className="inline-flex items-center gap-1 text-[11px] font-bold text-ink-soft">
           {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? t.copied : t.copy}
         </button>
