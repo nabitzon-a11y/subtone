@@ -246,9 +246,14 @@ async function payWithPi(memo: string, onStage?: (s: PayStage) => void, en = fal
 /* 공유                                                                */
 /* ------------------------------------------------------------------ */
 
+const DEFAULT_PINET_URL = 'https://subtone1409.pinet.com';
+
 export function buildShareUrl(path = '/'): string {
   const base =
-    process.env.NEXT_PUBLIC_PINET_URL || process.env.NEXT_PUBLIC_APP_URL || (typeof window !== 'undefined' ? window.location.origin : '');
+    process.env.NEXT_PUBLIC_PINET_URL ||
+    DEFAULT_PINET_URL ||
+    process.env.NEXT_PUBLIC_APP_URL ||
+    (typeof window !== 'undefined' ? window.location.origin : '');
   return `${base.replace(/\/+$/, '')}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
