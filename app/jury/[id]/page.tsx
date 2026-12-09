@@ -14,10 +14,18 @@ export default function PollDetailPage({ params }: { params: { id: string } }) {
 
   useEffect(() => {
     if (!ready) return;
+    let cancelled = false;
     setPoll(null);
     api<{ poll: PollView }>(`/api/polls/one?id=${encodeURIComponent(params.id)}&lang=${lang}`)
-      .then((r) => setPoll(r.poll))
-      .catch((e) => setError((e as Error).message));
+      .then((r) => {
+        if (!cancelled) setPoll(r.poll);
+      })
+      .catch((e) => {
+        if (!cancelled) setError((e as Error).message);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [ready, lang, params.id]);
 
   return (

@@ -17,7 +17,8 @@ export default function JuryPage() {
 
   useEffect(() => {
     if (!ready) return;
-    const cacheKey = `st_jury_${lang}_${filter}`;
+    let cancelled = false;
+    const cacheKey = `st_jury_v2_${lang}_${filter}`;
     try {
       const cached = window.sessionStorage.getItem(cacheKey);
       if (cached) setPolls(JSON.parse(cached) as PollView[]);
@@ -27,6 +28,7 @@ export default function JuryPage() {
     }
     api<{ polls: PollView[]; profile: UserProfile | null }>(`/api/polls?lang=${lang}&category=${filter}`)
       .then((r) => {
+        if (cancelled) return;
         setPolls(r.polls);
         if (r.profile) setProfile(r.profile);
         try {
@@ -35,7 +37,12 @@ export default function JuryPage() {
           /* 무시 */
         }
       })
-      .catch(() => setPolls((prev) => prev ?? []));
+      .catch(() => {
+        if (!cancelled) setPolls((prev) => prev ?? []);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [ready, lang, filter, setProfile]);
 
   const q = profile?.quota;

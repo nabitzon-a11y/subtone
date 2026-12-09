@@ -42,12 +42,18 @@ export default function DecodePage() {
 
   useEffect(() => {
     if (!ready) return;
+    let cancelled = false;
+    setFeaturedPoll(null);
     api<{ polls: PollView[] }>(`/api/polls?lang=${lang}&category=all`)
       .then((r) => {
+        if (cancelled) return;
         const next = r.polls.find((p) => p.myChoice === null && !p.mine && p.hot) ?? r.polls.find((p) => p.myChoice === null && !p.mine) ?? r.polls[0] ?? null;
         setFeaturedPoll(next);
       })
       .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
   }, [ready, lang]);
 
   useEffect(() => {
