@@ -144,11 +144,13 @@ export default function PassPage() {
           <p className="text-sm text-ink-mute">{t.ledgerEmpty}</p>
         ) : (
           <ul className="divide-y divide-paper-line">
-            {data.ledger.map((e) => (
+            {data.ledger.map((e) => {
+              const memo = e.memo === 'SubTone Pro 패스 (30일)' || e.memo === 'SubTone Pro Pass (30 days)' ? t.proPassMemo : e.memo;
+              return (
               <li key={e.id}>
                 <button onClick={() => setReceipt(e)} className="flex w-full items-center justify-between py-2.5 text-left text-[13px]">
                   <div>
-                    <p className="font-semibold">{e.memo}</p>
+                    <p className="font-semibold">{memo}</p>
                     <p className="text-[11px] text-ink-mute">
                       {fmtDate(e.createdAt, lang)} → {fmtDate(e.periodEnd, lang)} {e.mock && `· ${t.mockPay}`}
                     </p>
@@ -158,7 +160,8 @@ export default function PassPage() {
                   </span>
                 </button>
               </li>
-            ))}
+              );
+            })}
           </ul>
         )}
       </section>
@@ -170,6 +173,7 @@ export default function PassPage() {
 
 function ReceiptModal({ entry, lang, onClose }: { entry: LedgerEntry; lang: 'ko' | 'en'; onClose: () => void }) {
   const { t } = useApp();
+  const memo = entry.memo === 'SubTone Pro 패스 (30일)' || entry.memo === 'SubTone Pro Pass (30 days)' ? t.proPassMemo : entry.memo;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/45 backdrop-blur-[2px]" onClick={onClose}>
       <div className="w-full max-w-md animate-rise rounded-t-[28px] bg-paper p-5 pb-8" onClick={(e) => e.stopPropagation()}>
@@ -177,15 +181,15 @@ function ReceiptModal({ entry, lang, onClose }: { entry: LedgerEntry; lang: 'ko'
         <div className="flex items-center justify-between">
           <h2 className="font-display text-lg font-extrabold">{t.receiptTitle}</h2>
           <span className="inline-flex items-center gap-1 rounded-full bg-pro-soft px-2.5 py-0.5 text-[10px] font-extrabold text-pro-deep">
-            <ShieldCheck size={12} /> PiRC2-Compat
+            <ShieldCheck size={12} /> {t.receiptStandard}
           </span>
         </div>
         <div className="mt-4 space-y-2.5 rounded-2xl border border-paper-line bg-white p-4 text-[12.5px]">
-          <Row label="Plan" value={entry.memo} />
-          <Row label="Amount" value={`${entry.amount} π${entry.mock ? ` (${t.mockPay})` : ''}`} />
+          <Row label={t.receiptPlan} value={memo} />
+          <Row label={t.receiptAmount} value={`${entry.amount} π${entry.mock ? ` (${t.mockPay})` : ''}`} />
           <Row label={t.receiptPeriodEnd} value={fmtDate(entry.periodEnd, lang)} />
-          <Row label="Payment ID" value={entry.paymentId} mono />
-          <Row label="TxID" value={entry.txid} mono />
+          <Row label={t.receiptPaymentId} value={entry.paymentId} mono />
+          <Row label={t.receiptTxId} value={entry.txid} mono />
         </div>
         <button className="btn-ink mt-4 w-full" onClick={onClose}>
           {t.receiptClose}

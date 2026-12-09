@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeftRight, Ban, Check, ClipboardPaste, Copy, Download, History, Image as ImageIcon, ImagePlus, Lightbulb, Loader2, Lock, RotateCcw, Scale, ShieldCheck, X } from 'lucide-react';
-import type { Category, DecodeResponse, DecodeResult, PassResponse, PollView, RelationSlot, UserProfile } from '@/types';
+import { ArrowLeftRight, ArrowRight, Ban, Check, ClipboardPaste, Copy, Download, History, Image as ImageIcon, ImagePlus, Lightbulb, Loader2, Lock, RotateCcw, Scale, ShieldCheck, X } from 'lucide-react';
+import type { Category, DecodeResponse, DecodeResult, Lang, PassResponse, PollView, RelationSlot, UserProfile } from '@/types';
 import { useApp } from '@/components/AppProvider';
 import { DangerGauge } from '@/components/DangerGauge';
 import { PollCard } from '@/components/PollCard';
@@ -18,6 +18,7 @@ const RECENT_KEY = 'st_recent_decodes';
 
 interface RecentItem {
   id: string;
+  lang?: Lang;
   label: string;
   result: DecodeResult;
 }
@@ -32,10 +33,22 @@ export default function DecodePage() {
   const [slotId, setSlotId] = useState<string>('');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<DecodeResult | null>(null);
+  const [resultLang, setResultLang] = useState<Lang | null>(null);
   const [recent, setRecent] = useState<RecentItem[]>([]);
   const [quotaOut, setQuotaOut] = useState(false);
+  const [featuredPoll, setFeaturedPoll] = useState<PollView | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!ready) return;
+    api<{ polls: PollView[] }>(`/api/polls?lang=${lang}&category=all`)
+      .then((r) => {
+        const next = r.polls.find((p) => p.myChoice === null && !p.mine && p.hot) ?? r.polls.find((p) => p.myChoice === null && !p.mine) ?? r.polls[0] ?? null;
+        setFeaturedPoll(next);
+      })
+      .catch(() => undefined);
+  }, [ready, lang]);
 
   useEffect(() => {
     try {
@@ -45,6 +58,18 @@ export default function DecodePage() {
       /* 무시 */
     }
   }, []);
+
+  useEffect(() => {
+    const other: Lang = lang === 'ko' ? 'en' : 'ko';
+    setText((prev) => {
+      const idx = SAMPLES[other].findIndex((s) => s.text === prev);
+      return idx >= 0 ? SAMPLES[lang][idx].text : prev;
+    });
+    if (resultLang && resultLang !== lang) {
+      setResult(null);
+      setResultLang(null);
+    }
+  }, [lang, resultLang]);
 
   useEffect(() => {
     if (!profile || profile.vaultCount === 0) return;
@@ -92,10 +117,11 @@ export default function DecodePage() {
     try {
       const res = await api<DecodeResponse>('/api/decode', { body });
       setResult(res.result);
+      setResultLang(lang);
       setProfile(res.profile);
       const snippet = (res.result.dialogue.find((l) => l.speaker === 'them')?.text ?? res.result.hidden).slice(0, 22);
       setRecent((prev) => {
-        const next = [{ id: String(Date.now()), label: `${res.result.danger}% · ${snippet}`, result: res.result }, ...prev.filter((x) => x.result.hidden !== res.result.hidden)].slice(0, 5);
+        const next = [{ id: String(Date.now()), lang, label: `${res.result.danger}% · ${snippet}`, result: res.result }, ...prev.filter((x) => x.result.hidden !== res.result.hidden)].slice(0, 5);
         try {
           window.sessionStorage.setItem(RECENT_KEY, JSON.stringify(next));
         } catch {
@@ -130,8 +156,11 @@ export default function DecodePage() {
     setText('');
     setImage(null);
     setResult(null);
+    setResultLang(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const visibleRecent = recent.filter((item) => (item.lang ?? 'ko') === lang);
 
   if (ready && authError && !profile) {
     return (
@@ -146,7 +175,27 @@ export default function DecodePage() {
 
   return (
     <div className="space-y-4">
+      {!result && featuredPoll && (
+        <section className="space-y-2 pt-1">
+          <div className="flex items-center justify-between px-0.5">
+            <div>
+              <span className="inline-flex items-center gap-1 rounded-full bg-mars-soft px-2 py-0.5 text-[10px] font-extrabold text-mars-deep">
+                {t.homeJuryBadge}
+              </span>
+              <h2 className="mt-1 font-display text-[19px] font-extrabold leading-tight tracking-[-0.02em]">
+                {t.homeJuryTitle}
+              </h2>
+            </div>
+            <Link href="/jury" className="inline-flex items-center gap-1 text-[12px] font-bold text-ink-soft hover:text-ink">
+              {t.homeJuryMore} <ArrowRight size={13} />
+            </Link>
+          </div>
+          <PollCard key={`featured-${featuredPoll.id}-${lang}`} poll={featuredPoll} compact />
+        </section>
+      )}
+
       <section className="pt-2">
+        {!result && featuredPoll && <p className="label mb-1">{t.homeDecodeLabel}</p>}
         <h1 className="font-display text-[26px] font-extrabold leading-tight tracking-[-0.03em]">{t.heroTitle}</h1>
         <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-mute">{t.heroSub}</p>
       </section>
@@ -235,17 +284,18 @@ export default function DecodePage() {
         </div>
       </section>
 
-      {recent.length > 0 && (
+      {visibleRecent.length > 0 && (
         <section>
           <p className="label mb-1.5 flex items-center gap-1 px-1">
             <History size={11} /> {t.recentTitle}
           </p>
           <div className="fade-x no-scrollbar flex gap-1.5 overflow-x-auto pr-6">
-            {recent.map((item) => (
+            {visibleRecent.map((item) => (
               <button
                 key={item.id}
                 onClick={() => {
                   setResult(item.result);
+                  setResultLang(item.lang ?? 'ko');
                   requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
                 }}
                 className="chip shrink-0 bg-paper-deep"

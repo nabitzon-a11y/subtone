@@ -44,6 +44,14 @@ export function PollCard({ poll: initial, compact = false }: { poll: PollView; c
   const source = reveal ? pickSource(poll) : null;
   const mPct = source ? pct(source.dist.M) : [0, 0, 0];
   const fPct = source ? pct(source.dist.F) : [0, 0, 0];
+  const myChoice = poll.myChoice;
+  let myOverallPct: number | null = null;
+  if (reveal && source && myChoice !== null) {
+    const total =
+      source.dist.M[0] + source.dist.M[1] + source.dist.M[2] + source.dist.F[0] + source.dist.F[1] + source.dist.F[2];
+    const picked = source.dist.M[myChoice] + source.dist.F[myChoice];
+    myOverallPct = total > 0 ? Math.round((picked / total) * 100) : null;
+  }
 
   const vote = async (choice: 0 | 1 | 2) => {
     if (voted || poll.mine || busy) return;
@@ -149,7 +157,8 @@ export function PollCard({ poll: initial, compact = false }: { poll: PollView; c
                   </span>
                   {mine && <Check size={14} strokeWidth={3} className="mt-0.5 shrink-0 text-ink" />}
                 </div>
-                {reveal && source && (
+
+        {reveal && source && (
                   <div className="mt-2 space-y-1">
                     <Bar label={t.men} value={mPct[i]} tone="mars" />
                     <Bar label={t.women} value={fPct[i]} tone="venus" />
@@ -164,6 +173,21 @@ export function PollCard({ poll: initial, compact = false }: { poll: PollView; c
           <p className="mt-2.5 flex items-center justify-center gap-1 text-[11px] font-semibold text-ink-mute">
             <Lock size={11} /> {t.voteToReveal}
           </p>
+        )}
+
+        {myOverallPct !== null && myChoice !== null && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5 rounded-xl border border-ink/15 bg-ink/[0.04] px-3 py-2 text-[11.5px] font-bold text-ink">
+            <span>
+              {myOverallPct >= 50
+                ? t.myPickMajority(myOverallPct)
+                : myOverallPct >= 25
+                  ? t.myPickSplit(myOverallPct)
+                  : t.myPickMinority(myOverallPct)}
+            </span>
+            <span className="shrink-0 tabular-nums text-ink-soft">
+              {t.myPickGenderGap(mPct[myChoice], fPct[myChoice])}
+            </span>
+          </div>
         )}
 
         {reveal && source && (

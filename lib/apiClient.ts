@@ -69,10 +69,11 @@ export async function api<T>(path: string, opts: ApiOptions = {}): Promise<T> {
       signal: signal ?? controller?.signal,
     });
   } catch (err) {
+    const en = typeof document !== 'undefined' && document.documentElement.lang === 'en';
     if ((err as Error)?.name === 'AbortError') {
-      throw new ApiError(408, '요청 시간이 초과되었습니다. 다시 시도해 주세요.', 'TIMEOUT');
+      throw new ApiError(408, en ? 'Request timed out. Please try again.' : '요청 시간이 초과되었습니다. 다시 시도해 주세요.', 'TIMEOUT');
     }
-    throw new ApiError(0, '네트워크 연결을 확인해 주세요.', 'NETWORK');
+    throw new ApiError(0, en ? 'Please check your network connection.' : '네트워크 연결을 확인해 주세요.', 'NETWORK');
   } finally {
     if (timer) clearTimeout(timer);
   }
@@ -84,7 +85,14 @@ export async function api<T>(path: string, opts: ApiOptions = {}): Promise<T> {
     /* 비 JSON 응답 */
   }
 
-  if (!json) throw new ApiError(res.status, `서버 응답을 해석할 수 없습니다. (${res.status})`, 'BAD_RESPONSE');
+  if (!json) {
+    const en = typeof document !== 'undefined' && document.documentElement.lang === 'en';
+    throw new ApiError(
+      res.status,
+      en ? `Could not parse server response. (${res.status})` : `서버 응답을 해석할 수 없습니다. (${res.status})`,
+      'BAD_RESPONSE',
+    );
+  }
   if (!json.ok) {
     // 로그인 세션 자체가 무효일 때만 토큰 정리 (VERIFY_REQUIRED 등 PiVerify 401 은 로그인 유지)
     if (res.status === 401 && json.code === 'UNAUTHORIZED' && token) {
