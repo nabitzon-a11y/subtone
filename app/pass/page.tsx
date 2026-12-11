@@ -2,15 +2,26 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Check, ChevronRight, Clock, Flame, Loader2, Plus, ShieldCheck, Sparkles, Trash2 } from 'lucide-react';
-import type { LedgerEntry, PassResponse, RelationKind, RelationSlot, UserProfile } from '@/types';
+import type { Lang, LedgerEntry, PassResponse, RelationKind, RelationSlot, UserProfile } from '@/types';
 import { useApp } from '@/components/AppProvider';
 import { api } from '@/lib/apiClient';
 import { PASS, PERSONA_LOCK_DAYS, VAULT } from '@/lib/constants';
 import { AGE_LABEL, RELATION_LABEL } from '@/lib/i18n';
 import { type PayStage, payProPass } from '@/lib/piSdk';
 
-const fmtDate = (iso: string, lang: 'ko' | 'en') =>
-  new Date(iso).toLocaleDateString(lang === 'ko' ? 'ko-KR' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+const DATE_LOCALE: Record<Lang, string> = {
+  ko: 'ko-KR',
+  en: 'en-US',
+  ja: 'ja-JP',
+  zh: 'zh-CN',
+  vi: 'vi-VN',
+  es: 'es-ES',
+};
+
+const fmtDate = (iso: string, lang: Lang) =>
+  new Date(iso).toLocaleDateString(DATE_LOCALE[lang], { year: 'numeric', month: 'short', day: 'numeric' });
+
+const isProMemo = (m: string) => m.startsWith('SubTone Pro');
 
 export default function PassPage() {
   const { t, lang, ready, profile, setProfile, mode, paymentsMode, requirePersona, toast } = useApp();
@@ -145,7 +156,7 @@ export default function PassPage() {
         ) : (
           <ul className="divide-y divide-paper-line">
             {data.ledger.map((e) => {
-              const memo = e.memo === 'SubTone Pro 패스 (30일)' || e.memo === 'SubTone Pro Pass (30 days)' ? t.proPassMemo : e.memo;
+              const memo = isProMemo(e.memo) ? t.proPassMemo : e.memo;
               return (
               <li key={e.id}>
                 <button onClick={() => setReceipt(e)} className="flex w-full items-center justify-between py-2.5 text-left text-[13px]">
@@ -171,9 +182,9 @@ export default function PassPage() {
   );
 }
 
-function ReceiptModal({ entry, lang, onClose }: { entry: LedgerEntry; lang: 'ko' | 'en'; onClose: () => void }) {
+function ReceiptModal({ entry, lang, onClose }: { entry: LedgerEntry; lang: Lang; onClose: () => void }) {
   const { t } = useApp();
-  const memo = entry.memo === 'SubTone Pro 패스 (30일)' || entry.memo === 'SubTone Pro Pass (30 days)' ? t.proPassMemo : entry.memo;
+  const memo = isProMemo(entry.memo) ? t.proPassMemo : entry.memo;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/45 backdrop-blur-[2px]" onClick={onClose}>
       <div className="w-full max-w-md animate-rise rounded-t-[28px] bg-paper p-5 pb-8" onClick={(e) => e.stopPropagation()}>

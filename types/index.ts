@@ -5,7 +5,7 @@
  */
 
 export type ISODateString = string;
-export type Lang = 'ko' | 'en';
+export type Lang = 'ko' | 'en' | 'ja' | 'zh' | 'vi' | 'es';
 
 /* =====================================================================
  * 사용자 · 페르소나 · 구독
@@ -149,6 +149,10 @@ export interface Poll {
   category: Category;
   ko: PollLocale;
   en: PollLocale;
+  ja?: PollLocale;
+  zh?: PollLocale;
+  vi?: PollLocale;
+  es?: PollLocale;
   /** AI 사전 예측 (선택지별 %, 남/녀) — 실제 투표가 적을 때 투명하게 별도 표시 */
   prediction: { M: [number, number, number]; F: [number, number, number] };
   authorUid?: string;

@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { MessageSquareText, Scale, Sparkles } from 'lucide-react';
+import { ChevronDown, Globe, MessageSquareText, Scale, Sparkles } from 'lucide-react';
+import type { Lang } from '@/types';
+import { LANG_OPTIONS } from '@/lib/i18n';
 import { useApp } from './AppProvider';
 
 export function Header() {
@@ -24,17 +26,24 @@ export function Header() {
           {profile?.isPro && (
             <span className="rounded-full bg-pro px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-ink">PRO</span>
           )}
-          <div className="flex rounded-full border border-paper-line bg-white p-0.5 text-[11px] font-bold">
-            {(['ko', 'en'] as const).map((l) => (
-              <button
-                key={l}
-                onClick={() => setLang(l)}
-                className={`rounded-full px-2.5 py-1 transition ${lang === l ? 'bg-ink text-white' : 'text-ink-mute'}`}
-                aria-pressed={lang === l}
-              >
-                {l === 'ko' ? '한' : 'EN'}
-              </button>
-            ))}
+          <div className="relative inline-flex items-center">
+            <span className="pointer-events-none inline-flex items-center gap-1 rounded-full border border-paper-line bg-white px-2.5 py-1 text-[11px] font-bold text-ink">
+              <Globe size={12} className="text-ink-mute" />
+              <span>{LANG_OPTIONS.find((o) => o.code === lang)?.short ?? 'EN'}</span>
+              <ChevronDown size={11} className="text-ink-mute" />
+            </span>
+            <select
+              aria-label="Language"
+              value={lang}
+              onChange={(e) => setLang(e.target.value as Lang)}
+              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+            >
+              {LANG_OPTIONS.map((o) => (
+                <option key={o.code} value={o.code}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
       </div>

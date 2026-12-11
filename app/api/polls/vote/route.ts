@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 const schema = z.object({
   pollId: z.string().min(1).max(64),
   choice: z.union([z.literal(0), z.literal(1), z.literal(2)]),
-  lang: z.enum(['ko', 'en']).default('ko'),
+  lang: z.enum(['ko', 'en', 'ja', 'zh', 'vi', 'es']).default('ko'),
 });
 
 /**

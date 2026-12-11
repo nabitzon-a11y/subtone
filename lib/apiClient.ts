@@ -69,11 +69,12 @@ export async function api<T>(path: string, opts: ApiOptions = {}): Promise<T> {
       signal: signal ?? controller?.signal,
     });
   } catch (err) {
-    const en = typeof document !== 'undefined' && document.documentElement.lang === 'en';
+    const l = typeof document !== 'undefined' ? document.documentElement.lang : 'en';
+    const ko = l === 'ko';
     if ((err as Error)?.name === 'AbortError') {
-      throw new ApiError(408, en ? 'Request timed out. Please try again.' : '요청 시간이 초과되었습니다. 다시 시도해 주세요.', 'TIMEOUT');
+      throw new ApiError(408, ko ? '요청 시간이 초과되었습니다. 다시 시도해 주세요.' : 'Request timed out. Please try again.', 'TIMEOUT');
     }
-    throw new ApiError(0, en ? 'Please check your network connection.' : '네트워크 연결을 확인해 주세요.', 'NETWORK');
+    throw new ApiError(0, ko ? '네트워크 연결을 확인해 주세요.' : 'Please check your network connection.', 'NETWORK');
   } finally {
     if (timer) clearTimeout(timer);
   }
@@ -86,10 +87,10 @@ export async function api<T>(path: string, opts: ApiOptions = {}): Promise<T> {
   }
 
   if (!json) {
-    const en = typeof document !== 'undefined' && document.documentElement.lang === 'en';
+    const ko = typeof document !== 'undefined' && document.documentElement.lang === 'ko';
     throw new ApiError(
       res.status,
-      en ? `Could not parse server response. (${res.status})` : `서버 응답을 해석할 수 없습니다. (${res.status})`,
+      ko ? `서버 응답을 해석할 수 없습니다. (${res.status})` : `Could not parse server response. (${res.status})`,
       'BAD_RESPONSE',
     );
   }

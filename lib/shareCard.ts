@@ -1,3 +1,14 @@
+import type { Lang } from '@/types';
+
+const REPORT_LABEL: Record<Lang, string> = {
+  ko: '행간 해독 리포트',
+  en: 'SUBTEXT REPORT',
+  ja: '行間デコードレポート',
+  zh: '潜台词解读报告',
+  vi: 'BÁO CÁO GIẢI MÃ',
+  es: 'INFORME DE SUBTEXTO',
+};
+
 /**
  * 결과 영수증 카드(PNG) 생성기 — 순수 Canvas 2D (외부 패키지 없음)
  *  인스타 스토리 · 카톡 공유에 바로 쓸 수 있는 모던 에디토리얼 카드
@@ -7,7 +18,7 @@ export async function shareDecodeCard(opts: {
   tempLabel: string;
   surface: string;
   hidden: string;
-  lang: 'ko' | 'en';
+  lang: Lang;
 }): Promise<'shared' | 'downloaded' | 'failed'> {
   try {
     const W = 900;
@@ -35,7 +46,7 @@ export async function shareDecodeCard(opts: {
     ctx.fillText('SubTone', 72, 108);
     ctx.fillStyle = '#71717A';
     ctx.font = '600 22px "Plus Jakarta Sans", Pretendard, sans-serif';
-    ctx.fillText(opts.lang === 'ko' ? '행간 해독 리포트' : 'SUBTEXT REPORT', 72, 146);
+    ctx.fillText(REPORT_LABEL[opts.lang] ?? REPORT_LABEL.en, 72, 146);
 
     // 위험도 빅 넘버
     const color = opts.danger >= 70 ? '#DC2626' : opts.danger >= 40 ? '#D97706' : '#16A34A';

@@ -9,7 +9,7 @@ import { getRepository } from '@/lib/repository';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const schema = z.object({ pollId: z.string().min(1).max(64), lang: z.enum(['ko', 'en']).default('ko') });
+const schema = z.object({ pollId: z.string().min(1).max(64), lang: z.enum(['ko', 'en', 'ja', 'zh', 'vi', 'es']).default('ko') });
 
 /**
  * 심사위원 데모 전용 — 시뮬레이션 표 10개 추가

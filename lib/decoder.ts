@@ -53,7 +53,7 @@ function tempOf(d: number): Temperature {
 
 const clamp = (n: number) => Math.max(3, Math.min(97, Math.round(n)));
 
-export function detectLang(text: string): Lang {
+export function detectLang(text: string): 'ko' | 'en' {
   return /[가-힣ㄱ-ㅎ]/.test(text) ? 'ko' : 'en';
 }
 
@@ -128,7 +128,7 @@ const EN_CUES: Cue[] = [
   { re: /(haha|lol|lmao|!{2,}|❤|😊|😂|🥰)/i, w: -12, ko: '웃음·이모지 — 온기 유지', en: 'Laughs / emoji — warmth kept' },
 ];
 
-const REPLIES: Record<Lang, Record<Category | 'calm', { warm: string; witty: string; firm: string }>> = {
+const REPLIES: Record<'ko' | 'en', Record<Category | 'calm', { warm: string; witty: string; firm: string }>> = {
   ko: {
     couple: {
       warm: '내가 신경 못 써서 서운했지? 진짜 미안해. 지금 바로 정리하고 갈게, 가면서 전화할게 ❤️',
@@ -205,7 +205,7 @@ const REPLIES: Record<Lang, Record<Category | 'calm', { warm: string; witty: str
   },
 };
 
-const AVOID: Record<Lang, Record<Category | 'calm', string>> = {
+const AVOID: Record<'ko' | 'en', Record<Category | 'calm', string>> = {
   ko: {
     couple: '응 그래~ 나도 재밌게 놀다 갈게! (고마워)',
     dating: '바쁘세요? 왜 인스타는 보면서 답장 안 해요?',
@@ -226,7 +226,7 @@ const AVOID: Record<Lang, Record<Category | 'calm', string>> = {
   },
 };
 
-const HIDDEN: Record<Lang, Record<Temperature, string>> = {
+const HIDDEN: Record<'ko' | 'en', Record<Temperature, string>> = {
   ko: {
     DANGER: '말은 괜찮다지만 이미 서운함이 쌓인 상태예요. 논리적 해명보다 감정을 먼저 알아주는 답장이 필요해요.',
     CAUTION: '애매한 신호예요. 상대는 내 다음 반응을 보고 판단하려는 중이에요. 구체적인 행동 하나를 제안해 보세요.',
@@ -239,7 +239,7 @@ const HIDDEN: Record<Lang, Record<Temperature, string>> = {
   },
 };
 
-const TIP: Record<Lang, Record<Temperature, string>> = {
+const TIP: Record<'ko' | 'en', Record<Temperature, string>> = {
   ko: {
     DANGER: "지금은 '왜'를 따지지 말고 '미안해 + 구체적 행동'으로 먼저 온도를 낮추세요.",
     CAUTION: '질문형으로 끝내면 상대가 답하기 쉬워져요. 날짜·시간 같은 구체 정보를 넣어보세요.',
@@ -279,6 +279,7 @@ function engineDecode(input: DecodeInput, dialogue: DialogueLine[]): DecodeResul
         : `${input.slot.name}'s usual danger level is ${Math.round(avg)}%. This message is ${diff >= 0 ? `${diff}pt colder` : `${-diff}pt warmer`} than usual.`;
   }
 
+  const outLang = input.lang === 'ko' ? 'ko' : 'en';
   const set = temperature === 'SAFE' ? REPLIES[convLang].calm : REPLIES[convLang][input.category];
   const avoid = temperature === 'SAFE' ? AVOID[convLang].calm : AVOID[convLang][input.category];
   const firstLine = theirText.split('\n')[0]?.slice(0, 80) ?? '';
@@ -286,23 +287,28 @@ function engineDecode(input: DecodeInput, dialogue: DialogueLine[]): DecodeResul
     lang: input.lang,
     category: input.category,
     dialogue,
-    microCues: hits.length ? hits.slice(0, 5) : [input.lang === 'ko' ? '뚜렷한 위험 신호 없음' : 'No strong risk signals'],
-    surface: input.lang === 'ko' ? `겉으로는: “${firstLine}”` : `On the surface: “${firstLine}”`,
-    hidden: HIDDEN[input.lang][temperature],
+    microCues: hits.length ? hits.slice(0, 5) : [outLang === 'ko' ? '뚜렷한 위험 신호 없음' : 'No strong risk signals'],
+    surface: outLang === 'ko' ? `겉으로는: “${firstLine}”` : `On the surface: “${firstLine}”`,
+    hidden: HIDDEN[outLang][temperature],
     danger,
     temperature,
     replies: set,
     avoid,
-    tip: TIP[input.lang][temperature],
+    tip: TIP[outLang][temperature],
     vaultInsight,
     safety: safetyCheck(input.text),
     source: 'engine',
   };
 }
 
-/* ------------------------------------------------------------------ */
-/* 메인                                                                */
-/* ------------------------------------------------------------------ */
+const LANG_NAME: Record<Lang, string> = {
+  ko: 'Korean',
+  en: 'English',
+  ja: 'Japanese',
+  zh: 'Chinese (Simplified)',
+  vi: 'Vietnamese',
+  es: 'Spanish',
+};
 
 interface GeminiDecode {
   dialogue?: Array<{ speaker?: string; text?: string }>;
@@ -337,7 +343,7 @@ export async function decodeMessage(input: DecodeInput): Promise<DecodeResult> {
 
   const g = await generateJson<GeminiDecode>({
     system: SYSTEM,
-    text: `OUTPUT_LANG=${input.lang === 'ko' ? 'Korean' : 'English'}\nCATEGORY=${CATEGORY_HINT[input.category]}\nMY_SIDE=${input.mySide}\n${slotNote}\nCONVERSATION:\n${cleanText || '(see screenshot)'}`,
+    text: `OUTPUT_LANG=${LANG_NAME[input.lang]}\nCATEGORY=${CATEGORY_HINT[input.category]}\nMY_SIDE=${input.mySide}\n${slotNote}\nCONVERSATION:\n${cleanText || '(see screenshot)'}`,
     image: input.image,
     maxOutputTokens: 900,
   });

@@ -8,6 +8,7 @@ import { useApp } from '@/components/AppProvider';
 import { DangerGauge } from '@/components/DangerGauge';
 import { PollCard } from '@/components/PollCard';
 import { ApiError, api } from '@/lib/apiClient';
+import { LANGS } from '@/lib/constants';
 import { CATEGORY_LABEL, RELATION_LABEL, SAMPLES } from '@/lib/i18n';
 import { compressImage } from '@/lib/image';
 import { scrubPII } from '@/lib/privacy';
@@ -66,10 +67,13 @@ export default function DecodePage() {
   }, []);
 
   useEffect(() => {
-    const other: Lang = lang === 'ko' ? 'en' : 'ko';
     setText((prev) => {
-      const idx = SAMPLES[other].findIndex((s) => s.text === prev);
-      return idx >= 0 ? SAMPLES[lang][idx].text : prev;
+      for (const l of LANGS) {
+        if (l === lang) continue;
+        const idx = SAMPLES[l].findIndex((s) => s.text === prev);
+        if (idx >= 0) return SAMPLES[lang][idx].text;
+      }
+      return prev;
     });
     if (resultLang && resultLang !== lang) {
       setResult(null);
@@ -91,7 +95,7 @@ export default function DecodePage() {
       const clip = await navigator.clipboard.readText();
       if (clip) setText(clip.slice(0, 1500));
     } catch {
-      toast(lang === 'ko' ? '붙여넣기 권한이 없어요. 길게 눌러 붙여넣어 주세요.' : 'Clipboard blocked — long-press to paste.');
+      toast(t.clipboardBlocked);
     }
   };
 

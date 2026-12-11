@@ -2,6 +2,18 @@
  * SubTone 운영 규칙 상수 (서버·클라이언트 공용)
  */
 
+import type { Lang } from '@/types';
+
+export const LANGS: readonly Lang[] = ['ko', 'en', 'ja', 'zh', 'vi', 'es'] as const;
+
+export function isLang(v: unknown): v is Lang {
+  return typeof v === 'string' && (LANGS as readonly string[]).includes(v);
+}
+
+export function parseLang(v: unknown, fallback: Lang = 'ko'): Lang {
+  return isLang(v) ? v : fallback;
+}
+
 export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME ?? 'SubTone';
 
 export const DEMO_MODE_ALLOWED = process.env.NEXT_PUBLIC_ALLOW_DEMO_MODE !== 'false';

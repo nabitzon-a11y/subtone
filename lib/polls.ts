@@ -58,7 +58,7 @@ export function toView(poll: Poll, votes: PollVote[], viewer: SubUser | null, la
     id: poll.id,
     origin: poll.origin,
     category: poll.category,
-    locale: lang === 'ko' ? poll.ko : poll.en,
+    locale: poll[lang] ?? poll.en,
     hot: !!poll.hot,
     createdAt: poll.createdAt,
     mine: isAuthor,
@@ -119,13 +119,13 @@ function normLocale(l: Partial<PollLocale> | undefined): PollLocale | null {
   return { title: s(l.title, 60) || '?', context: s(l.context, 200), lines, question: s(l.question, 80) || '?', options };
 }
 
-const DEFAULT_OPTIONS: Record<Lang, [string, string, string]> = {
+const DEFAULT_OPTIONS: Record<'ko' | 'en', [string, string, string]> = {
   ko: ['별 뜻 없음 — 말 그대로', '서운함·불만 신호', '내 다음 행동을 보는 테스트'],
   en: ['Nothing hidden — take it literally', 'A sign of hurt or frustration', "A test of what you'll do next"],
 };
 
 /** Gemini 미사용/실패 시: 해독 결과로 같은 언어 카드를 만들고 반대 언어는 기본 문구로 채움 */
-function engineCard(result: DecodeResult, lang: Lang): { ko: PollLocale; en: PollLocale } {
+function engineCard(result: DecodeResult): { ko: PollLocale; en: PollLocale } {
   const lines = result.dialogue.slice(-3).map((l) => ({ speaker: l.speaker, text: scrubPII(l.text).text.slice(0, 220) }));
   const ko: PollLocale = {
     title: '이 메시지, 무슨 뜻일까?',
@@ -141,7 +141,7 @@ function engineCard(result: DecodeResult, lang: Lang): { ko: PollLocale; en: Pol
     question: "What's the real meaning?",
     options: DEFAULT_OPTIONS.en,
   };
-  return lang === 'ko' ? { ko, en } : { ko, en };
+  return { ko, en };
 }
 
 export async function buildUserPoll(
@@ -164,7 +164,7 @@ export async function buildUserPoll(
 
   const ko = normLocale(g?.ko);
   const en = normLocale(g?.en);
-  const card = ko && en ? { ko, en } : engineCard(result, result.lang);
+  const card = ko && en ? { ko, en } : engineCard(result);
   const predM = normTriple(g?.prediction?.M) ?? [34, 33, 33];
   const predF = normTriple(g?.prediction?.F) ?? [33, 34, 33];
 

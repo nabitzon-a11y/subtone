@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { DecodeResponse } from '@/types';
 import { requireUser } from '@/lib/auth';
-import { QUOTA, VAULT, dayKey } from '@/lib/constants';
+import { LANGS, QUOTA, VAULT, dayKey } from '@/lib/constants';
 import { decodeMessage } from '@/lib/decoder';
 import { HttpError, ok, parseBody, withErrorHandling } from '@/lib/http';
 import { withLock } from '@/lib/lock';
@@ -24,7 +24,7 @@ const schema = z.object({
     .optional(),
   category: CATEGORY,
   mySide: z.enum(['right', 'left']).default('right'),
-  lang: z.enum(['ko', 'en']).default('ko'),
+  lang: z.enum(LANGS as [string, ...string[]]).default('ko') as z.ZodType<'ko' | 'en' | 'ja' | 'zh' | 'vi' | 'es'>,
   slotId: z.string().max(64).optional(),
   swapRetry: z.boolean().optional(),
 });

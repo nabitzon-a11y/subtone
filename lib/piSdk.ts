@@ -1,4 +1,4 @@
-import type { IncompletePaymentResponse, PaymentCompleteResponse, PaymentsMode, PiAuthResult, PiPaymentDTO, PiSdk, SignInResponse } from '@/types';
+import type { IncompletePaymentResponse, Lang, PaymentCompleteResponse, PaymentsMode, PiAuthResult, PiPaymentDTO, PiSdk, SignInResponse } from '@/types';
 import { ApiError, api, setAuthToken } from './apiClient';
 import { DEMO_MODE_ALLOWED, PASS, PI_SANDBOX } from './constants';
 
@@ -184,16 +184,24 @@ export function signOut(): void {
 
 export type PayStage = 'creating' | 'approving' | 'signing' | 'completing';
 
+const PAY_MSG: Record<Lang, { memo: string; cancelled: string; error: string }> = {
+  ko: { memo: 'SubTone Pro 패스 (30일)', cancelled: '결제가 취소되었습니다.', error: '결제 중 오류가 발생했습니다.' },
+  en: { memo: 'SubTone Pro Pass (30 days)', cancelled: 'Payment was cancelled.', error: 'Payment error occurred.' },
+  ja: { memo: 'SubTone Proパス (30日)', cancelled: '決済がキャンセルされました。', error: '決済中にエラーが発生しました。' },
+  zh: { memo: 'SubTone Pro 通行证 (30天)', cancelled: '支付已取消。', error: '支付时发生错误。' },
+  vi: { memo: 'SubTone Pro Pass (30 ngày)', cancelled: 'Thanh toán đã bị hủy.', error: 'Đã xảy ra lỗi thanh toán.' },
+  es: { memo: 'SubTone Pro Pass (30 días)', cancelled: 'El pago fue cancelado.', error: 'Ocurrió un error en el pago.' },
+};
+
 export async function payProPass(params: {
-  lang: 'ko' | 'en';
+  lang: Lang;
   paymentsMode: PaymentsMode;
   isDemoUser: boolean;
   onStage?: (s: PayStage) => void;
 }): Promise<PaymentCompleteResponse> {
-  const en = params.lang === 'en';
-  const memo = en ? 'SubTone Pro Pass (30 days)' : 'SubTone Pro 패스 (30일)';
+  const msg = PAY_MSG[params.lang] ?? PAY_MSG.en;
   const useMock = params.paymentsMode === 'mock' || params.isDemoUser;
-  return useMock ? payWithMock(memo, params.onStage) : payWithPi(memo, params.onStage, en);
+  return useMock ? payWithMock(msg.memo, params.onStage) : payWithPi(msg, params.onStage);
 }
 
 async function payWithMock(memo: string, onStage?: (s: PayStage) => void): Promise<PaymentCompleteResponse> {
@@ -208,7 +216,10 @@ async function payWithMock(memo: string, onStage?: (s: PayStage) => void): Promi
   return api<PaymentCompleteResponse>('/api/payments/complete', { body: { paymentId, txid } });
 }
 
-async function payWithPi(memo: string, onStage?: (s: PayStage) => void, en = false): Promise<PaymentCompleteResponse> {
+async function payWithPi(
+  msg: { memo: string; cancelled: string; error: string },
+  onStage?: (s: PayStage) => void,
+): Promise<PaymentCompleteResponse> {
   const Pi = await getInitializedPi();
   if (!piAuthenticated) {
     await authenticateWithPi();
@@ -217,7 +228,7 @@ async function payWithPi(memo: string, onStage?: (s: PayStage) => void, en = fal
   onStage?.('creating');
   return new Promise<PaymentCompleteResponse>((resolve, reject) => {
     Pi.createPayment(
-      { amount: PASS.PRICE_PI, memo, metadata: { kind: 'pro_pass', planId: 'pro_30d', periodDays: 30 } },
+      { amount: PASS.PRICE_PI, memo: msg.memo, metadata: { kind: 'pro_pass', planId: 'pro_30d', periodDays: 30 } },
       {
         onReadyForServerApproval: (paymentId) => {
           onStage?.('approving');
@@ -231,11 +242,11 @@ async function payWithPi(memo: string, onStage?: (s: PayStage) => void, en = fal
         },
         onCancel: (paymentId) => {
           api('/api/payments/cancel', { body: { paymentId } }).catch(() => undefined);
-          reject(new ApiError(0, en ? 'Payment was cancelled.' : '결제가 취소되었습니다.', 'PAYMENT_CANCELLED'));
+          reject(new ApiError(0, msg.cancelled, 'PAYMENT_CANCELLED'));
         },
         onError: (error, payment) => {
           if (payment?.identifier) api('/api/payments/cancel', { body: { paymentId: payment.identifier } }).catch(() => undefined);
-          reject(error instanceof Error ? error : new Error(en ? 'Payment error occurred.' : '결제 중 오류가 발생했습니다.'));
+          reject(error instanceof Error ? error : new Error(msg.error));
         },
       },
     );

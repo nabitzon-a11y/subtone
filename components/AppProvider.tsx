@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { AgeBand, Gender, Lang, MeResponse, PaymentsMode, UserProfile } from '@/types';
 import { UNAUTHORIZED_EVENT, api, getAuthToken } from '@/lib/apiClient';
+import { isLang } from '@/lib/constants';
 import { AGE_LABEL, DICT, type Dict } from '@/lib/i18n';
 import { signIn } from '@/lib/piSdk';
 
@@ -49,8 +50,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(LANG_KEY);
-      if (saved === 'ko' || saved === 'en') setLangState(saved);
-      else if (!navigator.language.toLowerCase().startsWith('ko')) setLangState('en');
+      if (isLang(saved)) setLangState(saved);
+      else {
+        const nav = (navigator.language || 'en').toLowerCase();
+        if (nav.startsWith('ko')) setLangState('ko');
+        else if (nav.startsWith('ja')) setLangState('ja');
+        else if (nav.startsWith('zh')) setLangState('zh');
+        else if (nav.startsWith('vi')) setLangState('vi');
+        else if (nav.startsWith('es')) setLangState('es');
+        else setLangState('en');
+      }
     } catch {
       /* 무시 */
     }

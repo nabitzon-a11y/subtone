@@ -1,5 +1,6 @@
 import type { PollView, PollVote } from '@/types';
 import { optionalUser } from '@/lib/auth';
+import { parseLang } from '@/lib/constants';
 import { ok, withErrorHandling } from '@/lib/http';
 import { toView } from '@/lib/polls';
 import { getRepository } from '@/lib/repository';
@@ -11,7 +12,7 @@ export const dynamic = 'force-dynamic';
 /** 민심 법정 피드 — 병렬 단건 조회(N+1 제거)로 빠른 응답 */
 export const GET = withErrorHandling(async (req) => {
   const url = new URL(req.url);
-  const lang = url.searchParams.get('lang') === 'en' ? 'en' : 'ko';
+  const lang = parseLang(url.searchParams.get('lang'));
   const category = url.searchParams.get('category');
   const repo = getRepository();
 

@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 
 const schema = z.object({
   category: z.enum(['couple', 'dating', 'work', 'family', 'friends', 'community']),
-  lang: z.enum(['ko', 'en']),
+  lang: z.enum(['ko', 'en', 'ja', 'zh', 'vi', 'es']),
   dialogue: z
     .array(z.object({ speaker: z.enum(['me', 'them']), text: z.string().min(1).max(400) }))
     .min(1)
