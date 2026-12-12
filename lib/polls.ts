@@ -1,6 +1,7 @@
 import 'server-only';
 import { randomUUID } from 'crypto';
 import type { Category, DecodeResult, Lang, Poll, PollLocale, PollView, PollVote, SubUser, Tally } from '@/types';
+import { SEED_POLLS } from '@/data/polls';
 import { safetyCheck } from './decoder';
 import { generateJson } from './gemini';
 import { scrubPII } from './privacy';
@@ -54,11 +55,14 @@ export function toView(poll: Poll, votes: PollVote[], viewer: SubUser | null, la
   else if (sim && sim.total) gap = gapOf(sim.M, sim.F);
   else gap = gapOf(poll.prediction.M, poll.prediction.F);
 
+  const seedFallback = poll.origin === 'seed' ? SEED_POLLS.find((s) => s.id === poll.id) : undefined;
+  const locale = poll[lang] ?? seedFallback?.[lang] ?? poll.en;
+
   return {
     id: poll.id,
     origin: poll.origin,
     category: poll.category,
-    locale: poll[lang] ?? poll.en,
+    locale,
     hot: !!poll.hot,
     createdAt: poll.createdAt,
     mine: isAuthor,
