@@ -1,6 +1,7 @@
 import type { PollView, PollVote } from '@/types';
 import { optionalUser } from '@/lib/auth';
 import { parseLang } from '@/lib/constants';
+import { ensureDailyPolls } from '@/lib/dailyPolls';
 import { ok, withErrorHandling } from '@/lib/http';
 import { toView } from '@/lib/polls';
 import { getRepository } from '@/lib/repository';
@@ -15,6 +16,8 @@ export const GET = withErrorHandling(async (req) => {
   const lang = parseLang(url.searchParams.get('lang'));
   const category = url.searchParams.get('category');
   const repo = getRepository();
+
+  await ensureDailyPolls().catch(() => undefined);
 
   const [viewer, allPolls, allVotes] = await Promise.all([optionalUser(req), repo.listPolls(), repo.listAllVotes()]);
 
